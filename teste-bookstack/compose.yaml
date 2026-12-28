@@ -1,0 +1,36 @@
+# Cópia LOCAL de teste do BookStack (mesma versão do site). Só acessível em http://localhost:6875
+name: teste-biblioteca
+services:
+  app:
+    image: lscr.io/linuxserver/bookstack:26.12.1
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: America/Sao_Paulo
+      APP_URL: http://localhost:6875
+      APP_KEY: ${APP_KEY}
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USERNAME: bookstack
+      DB_PASSWORD: ${DB_PASS}
+      DB_DATABASE: bookstackapp
+      APP_LANG: pt_BR
+      APP_THEME: restauracionista
+      APP_DEFAULT_DARK_MODE: "false"
+      API_REQUESTS_PER_MIN: "3000"
+      APP_VIEWS_BOOKS: grid
+      APP_VIEWS_BOOKSHELVES: grid
+      APP_VIEWS_BOOKSHELF: grid
+    volumes: ["./config:/config"]
+    ports: ["127.0.0.1:6875:80"]
+    depends_on: { db: { condition: service_healthy } }
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: bookstackapp
+      MARIADB_USER: bookstack
+      MARIADB_PASSWORD: ${DB_PASS}
+    volumes: ["dados:/var/lib/mysql"]
+    healthcheck: { test: ["CMD","healthcheck.sh","--connect","--innodb_initialized"], interval: 3s, retries: 40 }
+volumes: { dados: {} }

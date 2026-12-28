@@ -1,0 +1,54 @@
+# Tema da Biblioteca Restauracionista (BookStack 26.12)
+
+Aparência tradicional católica para a [biblioteca da Ação Restauracionista](https://biblioteca.acaorestauracionista.com.br/),
+feita como módulo de tema do [BookStack](https://www.bookstackapp.com/).
+
+| Claro | Escuro |
+|---|---|
+| ![Início em modo claro](imagens/inicio-claro.jpg) | ![Início em modo escuro](imagens/inicio-escuro.jpg) |
+
+![Página de leitura](imagens/leitura.jpg)
+
+- `modulo-restauracionista/`: o módulo. `modulo-fonte/tema.css`: os estilos, para editar.
+- `teste-bookstack/`: cópia de teste com Docker.
+- Os pacotes prontos (ZIP) ficam em **Releases**. Mudanças de cada versão: `CHANGELOG.md`.
+
+## Cópia de teste
+Na pasta `teste-bookstack`:
+- primeira vez: copiar `.env.example` para `.env` e preencher; ligar; instalar o módulo como no servidor;
+  o BookStack novo entra com `admin@admin.com` / `password` (trocar a senha em seguida)
+- ligar: `docker compose up -d` e abrir http://localhost:6875
+- desligar: `docker compose stop`
+
+## Alterar o tema
+1. Editar `modulo-fonte/tema.css` (cores no começo do arquivo) ou os textos em `modulo-restauracionista/views/restauracionista/`.
+2. Rodar `python3 modulo-fonte/empacotar.py`: gera o CSS final e o ZIP.
+
+## Publicar uma versão
+1. Mudar `version` em `modulo-restauracionista/bookstack-module.json`, anotar no `CHANGELOG.md` e rodar `empacotar.py`.
+2. `git add -A && git commit -m "Versão X.Y.Z" && git tag vX.Y.Z && git push && git push --tags`
+3. O GitHub confere, gera o ZIP e cria a Release sozinho.
+
+## Letra ornada (capitular)
+Aparece sozinha quando o texto principal (primeiro parágrafo longo, entre os 8 primeiros) começa por letra
+maiúscula comum (não por aspas, itálico ou número romano de seção). Páginas como "Sobre esta edição", "Ficha", "Índice", "Notas" e "Bibliografia" ficam sem ela.
+Exceções, com um marcador na página: `Capitular` = `não` (retira) ou `sim` (força). Os leitores não veem o marcador.
+
+## Instalar no servidor
+Fazer antes uma cópia de segurança do banco de dados e dos arquivos.
+1. Criar a pasta `themes/restauracionista` no BookStack.
+2. No arquivo `.env`: `APP_THEME=restauracionista`. Para abrir em modo claro e em grade:
+   `APP_DEFAULT_DARK_MODE=false`, `APP_VIEWS_BOOKS=grid`, `APP_VIEWS_BOOKSHELVES=grid`, `APP_VIEWS_BOOKSHELF=grid`.
+3. Com o usuário do servidor web, na pasta do BookStack:
+   `php artisan bookstack:install-module /caminho/restauracionista.zip`
+   (o ZIP vem de Releases; se o repositório for público, o comando aceita direto o endereço
+   `https://github.com/clebercas/tema-bookstack-restauracionista/releases/latest/download/restauracionista.zip`)
+4. Em Configurações > Customização: página inicial = Estantes; incluir ao menos um link de rodapé
+   (sem ele o BookStack não mostra o rodapé).
+
+**Desfazer:** apagar o valor de `APP_THEME` no `.env`. Nenhum conteúdo é alterado pelo tema.
+
+**Ao atualizar o BookStack:** testar antes na cópia. O único modelo substituído é a linha da lista de
+marcadores (`views/tags/parts/tags-list-item.blade.php`); o resto é acrescentado ao original.
+
+Fontes: EB Garamond, licença OFL; capitulares Goudy Initialen, licença LPPL (textos em `public/restauracionista/fontes/`).

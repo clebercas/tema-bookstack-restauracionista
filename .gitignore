@@ -1,0 +1,10 @@
+# Segredos e dados da cópia de teste
+teste-bookstack/.env
+teste-bookstack/config/
+teste-bookstack/ACESSO-LOCAL.txt
+# Gerado por empacotar.py; os pacotes ficam nas Releases
+*.zip
+__pycache__/
+# Material de projeto, pesado: fica só no computador
+prototipo/
+ativos/

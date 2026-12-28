@@ -1,0 +1,1 @@
+<svg class="r9a-cruz" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 1h10q-3 4-3.6 9.4Q19 10 23 7v10q-4-3-9.6-3.4Q14 19 17 23H7q3-4 3.6-9.4Q5 14 1 17V7q4 3 9.6 3.4Q10 5 7 1z"/></svg>
