@@ -40,9 +40,10 @@ Fazer antes uma cópia de segurança do banco de dados e dos arquivos.
 2. No arquivo `.env`: `APP_THEME=restauracionista`. Para abrir em modo claro e em grade:
    `APP_DEFAULT_DARK_MODE=false`, `APP_VIEWS_BOOKS=grid`, `APP_VIEWS_BOOKSHELVES=grid`, `APP_VIEWS_BOOKSHELF=grid`.
 3. Com o usuário do servidor web, na pasta do BookStack:
-   `php artisan bookstack:install-module /caminho/restauracionista.zip`
-   (o ZIP vem de Releases; se o repositório for público, o comando aceita direto o endereço
-   `https://github.com/clebercas/tema-bookstack-restauracionista/releases/latest/download/restauracionista.zip`)
+   ```
+   php artisan bookstack:install-module https://github.com/clebercas/tema-bookstack-restauracionista/releases/latest/download/restauracionista.zip
+   ```
+   Também aceita o caminho de um ZIP baixado de Releases.
 4. Em Configurações > Customização: página inicial = Estantes; incluir ao menos um link de rodapé
    (sem ele o BookStack não mostra o rodapé).
 
@@ -51,4 +52,7 @@ Fazer antes uma cópia de segurança do banco de dados e dos arquivos.
 **Ao atualizar o BookStack:** testar antes na cópia. O único modelo substituído é a linha da lista de
 marcadores (`views/tags/parts/tags-list-item.blade.php`); o resto é acrescentado ao original.
 
-Fontes: EB Garamond, licença OFL; capitulares Goudy Initialen, licença LPPL (textos em `public/restauracionista/fontes/`).
+## Licença
+O código é livre, sob a [licença MIT](LICENSE). As fontes têm licença própria: EB Garamond, OFL; capitulares Goudy
+Initialen, LPPL (textos em `modulo-restauracionista/public/restauracionista/fontes/`). O nome, o logotipo e as capas
+da biblioteca, que aparecem nas imagens deste repositório, não fazem parte da licença.

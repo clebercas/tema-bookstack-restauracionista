@@ -39,6 +39,7 @@ def regras(t):
 versao = json.loads((mod / 'bookstack-module.json').read_text())['version']
 zip_ = raiz / f'restauracionista-{versao}.zip'
 with zipfile.ZipFile(zip_, 'w', zipfile.ZIP_DEFLATED) as z:
+    z.write(raiz / 'LICENSE', 'LICENSE')
     for f in sorted(mod.rglob('*')):
         if f.is_file(): z.write(f, f.relative_to(mod))
 print(zip_)
