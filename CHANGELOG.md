@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Módulo de prévia de links 1.1.0 (separado do tema)
+- `modulo-previa-social/`: imagem e descrição na página inicial; capa do livro nas páginas e nos capítulos.
+
 ## 1.3.0
 - `instalar.sh`: examina, instala, atualiza e desfaz, com cópia de segurança e restauração automática.
 - `AGENTS.md`: guia para um agente de IA fazer a instalação.

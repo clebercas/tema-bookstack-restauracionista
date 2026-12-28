@@ -10,6 +10,7 @@ feita como módulo de tema do [BookStack](https://www.bookstackapp.com/).
 ![Página de leitura](imagens/leitura.jpg)
 
 - `modulo-restauracionista/`: o módulo. `modulo-fonte/tema.css`: os estilos, para editar.
+- `modulo-previa-social/`: módulo opcional, com a prévia de links (ver abaixo).
 - `teste-bookstack/`: cópia de teste com Docker.
 - Os pacotes prontos (ZIP) ficam em **Releases**. Mudanças de cada versão: `CHANGELOG.md`.
 
@@ -52,6 +53,12 @@ O texto dos livros e das páginas não é alterado; `--configurar` muda só a p�
 
 **Ao atualizar o BookStack:** testar antes na cópia. O único modelo substituído é a linha da lista de
 marcadores (`views/tags/parts/tags-list-item.blade.php`); o resto é acrescentado ao original.
+
+## Prévia de links (opcional)
+O módulo `modulo-previa-social/` acrescenta imagem e descrição à página inicial, e a capa do livro às páginas e aos
+capítulos, para a prévia no WhatsApp, Telegram e Facebook. Não faz parte do ZIP nem do `instalar.sh`: copiar a pasta para
+`themes/restauracionista/modules/previa-social/`. A imagem e o texto são desta biblioteca; em outro site, trocá-los em
+`public/previa-social/` e `views/previa-social/metas.blade.php`.
 
 ## Licença
 O código é livre, sob a [licença MIT](LICENSE). As fontes têm licença própria: EB Garamond, OFL; capitulares Goudy
