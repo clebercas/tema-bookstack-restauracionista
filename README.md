@@ -35,19 +35,20 @@ maiúscula comum (não por aspas, itálico ou número romano de seção). Págin
 Exceções, com um marcador na página: `Capitular` = `não` (retira) ou `sim` (força). Os leitores não veem o marcador.
 
 ## Instalar no servidor
-Fazer antes uma cópia de segurança do banco de dados e dos arquivos.
-1. Criar a pasta `themes/restauracionista` no BookStack.
-2. No arquivo `.env`: `APP_THEME=restauracionista`. Para abrir em modo claro e em grade:
-   `APP_DEFAULT_DARK_MODE=false`, `APP_VIEWS_BOOKS=grid`, `APP_VIEWS_BOOKSHELVES=grid`, `APP_VIEWS_BOOKSHELF=grid`.
-3. Com o usuário do servidor web, na pasta do BookStack:
-   ```
-   php artisan bookstack:install-module https://github.com/clebercas/tema-bookstack-restauracionista/releases/latest/download/restauracionista.zip
-   ```
-   Também aceita o caminho de um ZIP baixado de Releases.
-4. Em Configurações > Customização: página inicial = Estantes; incluir ao menos um link de rodapé
-   (sem ele o BookStack não mostra o rodapé).
+**Com um agente de IA** (Claude Code ou outro, com acesso ao servidor), peça:
 
-**Desfazer:** apagar o valor de `APP_THEME` no `.env`. Nenhum conteúdo é alterado pelo tema.
+> Instale no meu servidor o tema de https://github.com/clebercas/tema-bookstack-restauracionista seguindo o AGENTS.md. Mostre a verificação e peça minha autorização antes de instalar.
+
+**À mão**, no servidor:
+```
+curl -fsSLO https://github.com/clebercas/tema-bookstack-restauracionista/releases/latest/download/instalar.sh
+sudo sh instalar.sh --verificar                              # não altera nada
+sudo sh instalar.sh --instalar --padroes --configurar        # instala
+sudo sh instalar.sh --instalar                               # atualiza, mais tarde
+sudo sh instalar.sh --desfazer                               # volta atrás
+```
+No Docker, sem `sudo` e com `--container NOME`. Sem terminal no servidor, ver "Instalação manual" no [AGENTS.md](AGENTS.md).
+O texto dos livros e das páginas não é alterado; `--configurar` muda só a página inicial e o rodapé.
 
 **Ao atualizar o BookStack:** testar antes na cópia. O único modelo substituído é a linha da lista de
 marcadores (`views/tags/parts/tags-list-item.blade.php`); o resto é acrescentado ao original.

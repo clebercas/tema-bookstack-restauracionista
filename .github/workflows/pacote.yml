@@ -17,6 +17,8 @@ jobs:
         run: git diff --exit-code -- modulo-restauracionista
       - name: Conferir a sintaxe do PHP
         run: find modulo-restauracionista -name '*.php' ! -name '*.blade.php' -print0 | xargs -0 -n1 php -l
+      - name: Conferir a sintaxe do instalador
+        run: sh -n instalar.sh && shellcheck -S error instalar.sh
       - name: Publicar a versão
         if: startsWith(github.ref, 'refs/tags/v')
         env:
@@ -25,4 +27,5 @@ jobs:
           versao="${GITHUB_REF_NAME#v}"
           test -f "restauracionista-$versao.zip" || { echo "A versão em bookstack-module.json não é $versao"; exit 1; }
           cp "restauracionista-$versao.zip" restauracionista.zip
-          gh release create "$GITHUB_REF_NAME" "restauracionista-$versao.zip" restauracionista.zip --title "Versão $versao" --generate-notes
+          sha256sum restauracionista.zip "restauracionista-$versao.zip" instalar.sh > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" "restauracionista-$versao.zip" restauracionista.zip instalar.sh SHA256SUMS --title "Versão $versao" --generate-notes

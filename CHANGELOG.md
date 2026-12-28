@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 1.3.0
+- `instalar.sh`: examina, instala, atualiza e desfaz, com cópia de segurança e restauração automática.
+- `AGENTS.md`: guia para um agente de IA fazer a instalação.
+- As Releases trazem `SHA256SUMS` para conferir o pacote.
+
 ## 1.2.1
 - Licença MIT, incluída também no pacote.
 
