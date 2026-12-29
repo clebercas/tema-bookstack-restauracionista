@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Portal 1.0.0 (separado do tema)
+- `portal/`: página inicial do Portal (blog) com a aparência da Biblioteca, busca com sugestões e guia para agentes de IA.
+
 ## Módulo de prévia de links 1.1.0 (separado do tema)
 - `modulo-previa-social/`: imagem e descrição na página inicial; capa do livro nas páginas e nos capítulos.
 

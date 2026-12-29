@@ -1,0 +1,364 @@
+/* Portal da Ação Restauracionista: artigos, temas, arquivo e busca. Sem bibliotecas externas.
+   Endereços: /  ·  /post.php?id=N  ·  /#get_all  ·  /#tema?id=N  ·  /#ano?ano=N  ·  /#categoria?id=N  ·  /#busca?q=… */
+(function () {
+  'use strict';
+  const API = '/api', POR_PAGINA = 9, SITE = 'https://acaorestauracionista.com.br';
+  const BIBLIOTECA = 'https://biblioteca.acaorestauracionista.com.br';
+  const raiz = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+  const principal = $('#conteudo'), menu = $('#menu'), tituloInicial = 'Ação Restauracionista — Catolicismo Tradicional';
+
+  /* ---------- Utilidades ---------- */
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const limpo = s => String(s ?? '').replace(/\s+/g, ' ').trim();
+  // Minúsculas sem acento, mantendo o comprimento (o grifo depende disso).
+  const plano = s => Array.from(String(s ?? ''), c => (c.normalize('NFD')[0].toLowerCase() + c).slice(0, c.length)).join('');
+  const linkArtigo = id => '/post.php?id=' + id;
+  const artigos = n => n + (n === 1 ? ' artigo' : ' artigos');
+  const urlSegura = u => /^(https?:)?\/\/|^\//i.test(u || '') ? u : '';
+  async function buscarJson(caminho) {
+    const r = await fetch(API + '/' + caminho);
+    if (r.status === 404) return { error: 'não encontrado', posts: [], total: 0 };
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+
+  /* ---------- Modo claro e escuro (escuro é o padrão) ---------- */
+  function rotularModo() {
+    const escuro = raiz.dataset.theme !== 'light';
+    $$('.modo').forEach(b => { b.title = escuro ? 'Modo claro' : 'Modo escuro'; b.setAttribute('aria-label', b.title); });
+  }
+  $$('.modo').forEach(b => b.addEventListener('click', () => {
+    raiz.dataset.theme = raiz.dataset.theme === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('blog_theme', raiz.dataset.theme); } catch (e) { /* navegação privada */ }
+    rotularModo();
+  }));
+  rotularModo();
+
+  /* ---------- Menu do celular ---------- */
+  const botaoMenu = $('#botao-menu');
+  let alturaAntes = 0;
+  function abrirMenu(aberto) {
+    if (aberto === !menu.hidden) return;
+    if (aberto) alturaAntes = scrollY;
+    menu.hidden = !aberto;
+    document.body.classList.toggle('com-menu', aberto);
+    botaoMenu.setAttribute('aria-expanded', aberto);
+    botaoMenu.textContent = aberto ? 'Fechar' : 'Menu';
+    scrollTo(0, aberto ? 0 : alturaAntes);
+  }
+  botaoMenu.addEventListener('click', () => abrirMenu(menu.hidden));
+  matchMedia('(min-width:901px)').addEventListener('change', e => { if (e.matches) abrirMenu(false); });
+
+  /* ---------- Temas e arquivo ---------- */
+  let meta = { temas: [], anos: [], categorias: [] };
+  const metaPronta = buscarJson('blog_meta.php').then(m => {
+    meta = Object.assign(meta, m);
+    const li = (href, nome, total) => `<li><a href="${href}" data-interno><span>${esc(nome)}</span><small>${esc(total)}</small></a></li>`;
+    const temas = (meta.temas || []).map(t => li('/#tema?id=' + t.id, t.descricao, t.total)).join('');
+    const anos = (meta.anos || []).map(a => li('/#ano?ano=' + a.ano, a.ano, a.total)).join('');
+    $$('[data-lista=temas]').forEach(u => { u.innerHTML = temas; });
+    $$('[data-lista=anos]').forEach(u => { u.innerHTML = anos; });
+    marcarAtual();
+  }).catch(() => { $$('[data-lista]').forEach(u => { u.innerHTML = '<li class="suave">Não foi possível carregar.</li>'; }); });
+  function marcarAtual() {
+    const aqui = '/' + location.hash;
+    $$('[data-lista] a').forEach(a => {
+      if (location.hash && a.getAttribute('href') === aqui) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  }
+
+  /* ---------- Cartões ---------- */
+  function capa(p, preguica = true) {
+    const u = urlSegura(p.image_url);
+    return `<span class="capa">${u ? `<img src="${esc(u)}" alt=""${preguica ? ' loading="lazy"' : ''} width="440" height="250">` : ''}</span>`;
+  }
+  // O cartão é um link de verdade: Ctrl+clique, botão do meio e "abrir em nova aba" funcionam.
+  function cartao(p, destaque) {
+    const sub = limpo(p.subtitle), titulo = limpo(p.title);
+    return `<a class="cartao${destaque ? ' destaque' : ''}" href="${linkArtigo(+p.id)}" data-interno>${capa(p, !destaque)}
+      <span class="miolo"><strong>${esc(titulo)}</strong>${sub && plano(sub) !== plano(titulo) ? `<span class="resumo">${esc(sub)}</span>` : ''}
+      <span class="pe"><span class="tema">${esc(p.temas || p.categoria_nome)}</span><time>${esc(p.data_br)}</time></span></span></a>`;
+  }
+  const grade = ps => `<div class="cartoes">${ps.map(p => cartao(p)).join('')}</div>`;
+  const VINHETA = '<div class="vinheta" aria-hidden="true"></div>';
+  const trilha = (...c) => `<nav class="trilha" aria-label="Caminho"><ol><li><a href="/" data-interno>Artigos</a></li>${c.map(x => `<li>${x}</li>`).join('')}</ol></nav>`;
+  const aviso = (t, s) => `<section class="folha"><h1 class="titulo">${t}</h1><p class="sumario">${s}</p>${VINHETA}<p class="centro"><a class="botao" href="/" data-interno>Voltar aos artigos</a></p></section>`;
+  const falha = () => `<section class="folha"><h1 class="titulo">Não foi possível carregar</h1><p class="sumario">Verifique a conexão e tente de novo.</p>${VINHETA}<p class="centro"><button class="botao" data-tentar>Tentar de novo</button></p></section>`;
+  // Imagem que não carrega dá lugar à cruz da capa.
+  document.addEventListener('error', e => { if (e.target.matches?.('.capa img')) e.target.remove(); }, true);
+  document.addEventListener('load', e => { if (e.target.matches?.('.capa img,.ilustracao')) e.target.classList.add('pronta'); }, true);
+
+  function carregarMais(alvo, consulta, inicio, total, filtro) {
+    if (inicio >= total) return;
+    const p = document.createElement('p'); p.className = 'centro';
+    p.innerHTML = '<button class="botao">Carregar mais artigos</button>';
+    const b = p.firstChild; let desde = inicio;
+    b.addEventListener('click', async () => {
+      b.disabled = true; b.textContent = 'Carregando…';
+      try {
+        const d = await buscarJson('blog_posts.php?' + consulta(desde)), novos = filtro ? d.posts.filter(filtro) : d.posts;
+        const antes = alvo.children.length;
+        alvo.insertAdjacentHTML('beforeend', novos.map(x => cartao(x)).join(''));
+        desde += POR_PAGINA;
+        b.textContent = 'Carregar mais artigos';
+        if (novos.length) alvo.children[antes].focus({ preventScroll: true });
+        if (desde >= total || !d.posts.length) p.remove();
+      } catch (e) { b.textContent = 'Não carregou. Tentar de novo'; }
+      b.disabled = false;
+    });
+    alvo.after(p);
+  }
+  const consultaDe = filtro => desde => new URLSearchParams({ limit: POR_PAGINA, offset: desde, ...filtro });
+
+  /* ---------- Páginas ---------- */
+  const parar = Symbol('outra página foi pedida');
+  async function pagInicio(vez) {
+    const q = consultaDe({}), d = await vez(buscarJson('blog_posts.php?' + q(0)));
+    const [primeiro, ...resto] = d.posts || [];
+    if (!primeiro) return { titulo: tituloInicial, html: aviso('Nenhum artigo', 'Ainda não há artigos publicados.') };
+    return { titulo: tituloInicial, frontis: true, html: `<section class="folha"><div class="topo-lista"><h1 class="aba">Últimos artigos</h1><a class="aba" href="/#get_all" data-interno>Todos</a><em>${artigos(d.total)}</em></div>
+      ${cartao(primeiro, true)}${VINHETA}${grade(resto)}</section>`, depois: () => carregarMais($('.cartoes', principal), q, POR_PAGINA, d.total) };
+  }
+  async function pagLista(vez, nome, filtro) {
+    const q = consultaDe(filtro), [d] = await vez(Promise.all([buscarJson('blog_posts.php?' + q(0)), typeof nome === 'function' ? metaPronta : null]));
+    if (typeof nome === 'function') nome = nome();
+    if (!d.posts?.length) return { titulo: nome, html: trilha(esc(nome)) + aviso(esc(nome), 'Nenhum artigo por aqui.') };
+    return { titulo: nome, html: `${trilha(esc(nome))}<section class="folha"><h1 class="titulo">${esc(nome)}</h1><p class="sumario">${artigos(d.total)}</p>${VINHETA}${grade(d.posts)}</section>`,
+      depois: () => carregarMais($('.cartoes', principal), q, POR_PAGINA, d.total) };
+  }
+
+  /* Artigo */
+  const nomes = { wa: 'WhatsApp', tg: 'Telegram', copiar: 'Copiar link', imprimir: 'Imprimir' };
+  function acoes(p) {
+    const u = SITE + linkArtigo(+p.id), t = limpo(p.title);
+    return `<a href="https://wa.me/?text=${esc(encodeURIComponent(t + ' — ' + u))}" target="_blank" rel="noopener">${nomes.wa}</a>
+      <a href="https://t.me/share/url?url=${esc(encodeURIComponent(u))}&amp;text=${esc(encodeURIComponent(t))}" target="_blank" rel="noopener">${nomes.tg}</a>
+      <button data-copiar="${esc(u)}">${nomes.copiar}</button><button data-imprimir>${nomes.imprimir}</button>`;
+  }
+  async function pagArtigo(vez, id) {
+    const p = await vez(buscarJson('blog_post.php?id=' + id));
+    if (p.error || !p.id) return { titulo: 'Artigo não encontrado', html: trilha('Artigo não encontrado') + aviso('Artigo não encontrado', 'Ele pode ter sido retirado ou o endereço está incompleto.') };
+    const titulo = limpo(p.title), sub = limpo(p.subtitle), img = urlSegura(p.image_url);
+    const viz = (v, r, c) => v ? `<a class="${c}" href="${linkArtigo(+v.id)}" data-interno><span>${r}</span>${esc(limpo(v.title))}</a>` : '';
+    return { titulo, acoes: acoes(p), html: `${trilha(esc(titulo))}
+      <article class="folha leitura"><header><p class="tema">${esc(p.temas || p.categoria_nome)}</p><h1 class="titulo">${esc(titulo)}</h1>${VINHETA}
+      ${sub && plano(sub) !== plano(titulo) ? `<p class="sumario">${esc(sub)}</p>` : ''}<p class="data"><time>${esc(p.data_br)}</time></p><div class="acoes acoes-cel">${acoes(p)}</div></header>
+      ${img ? `<img class="ilustracao" src="${esc(img)}" alt="">` : ''}<div class="texto">${p.content || ''}</div>
+      ${p.prev || p.next ? VINHETA + `<nav class="vizinhos" aria-label="Outros artigos">${viz(p.prev, 'Artigo anterior', 'antes')}${viz(p.next, 'Artigo seguinte', 'depois')}</nav>` : ''}</article>`,
+      depois: () => arrumarTexto($('.texto', principal), titulo) };
+  }
+  function arrumarTexto(texto, titulo) {
+    texto.querySelectorAll('p').forEach(p => { if (!p.textContent.trim() && !p.querySelector('img,iframe,video,br')) p.remove(); });
+    // O título repetido no começo do texto sai da vista.
+    const h = $('h1,h2,h3', texto), so = s => plano(s).replace(/[^\p{L}\p{N}]/gu, '');
+    if (h && so(h.textContent) === so(titulo) && !textoAntes(texto, h)) h.hidden = true;
+    $$('table', texto).forEach(t => { const d = document.createElement('div'); d.className = 'rolagem'; d.tabIndex = 0; t.before(d); d.append(t); });
+    $$('img', texto).forEach(i => { i.loading = 'lazy'; });
+    $$('a[target=_blank]', texto).forEach(a => { a.rel = 'noopener'; });
+    capitular(texto);
+  }
+  function textoAntes(texto, h) { const r = document.createRange(); r.setStart(texto, 0); r.setEndBefore(h); return r.toString().trim() !== ''; }
+  // Mesma regra da Biblioteca: letra ornada no primeiro parágrafo longo, se estiver entre os 8 primeiros.
+  function capitular(texto) {
+    const p = $$('p', texto).filter(x => !x.closest('blockquote,table,li') && x.textContent.trim()).slice(0, 8).find(x => x.textContent.trim().length > 130);
+    const no = p && p.firstChild, m = no && no.nodeType === 3 && no.data.match(/^\s*(\p{Lu})/u);
+    if (!m || getComputedStyle(p).textAlign === 'center' || /^\s*[IVXLCDM]+\s*[.)–—-]/.test(no.data)) return;
+    const [base, sinal] = m[1].normalize('NFD');
+    if (!/^[A-Z]$/.test(base)) return;
+    no.data = no.data.slice(m[0].length);
+    const s = document.createElement('span');
+    s.className = 'capitular'; s.dataset.letra = base; s.style.setProperty('--goudy', `"Goudy ${base}"`); s.textContent = m[1];
+    const acento = { '\u0301': '\u00B4', '\u0300': '\u0060', '\u0302': '\u02C6', '\u0303': '\u02DC' }[sinal];
+    if (acento) s.dataset.acento = acento;
+    p.prepend(s); p.classList.add('com-capitular');
+  }
+
+  /* ---------- Busca ---------- */
+  // Índice de títulos: a API dá até 50 por vez; é pedido quando alguém toca na busca e fica guardado na aba.
+  let indice = [], indicePronto = null, indiceInteiro = false;
+  const preparar = p => ({ ...p, n: plano(limpo(p.title)) });
+  function carregarIndice(aoCrescer) {
+    return indicePronto ??= (async () => {
+      try { const g = JSON.parse(sessionStorage.getItem('indice_artigos')); if (g && Date.now() - g.em < 36e5) { indice = g.p.map(preparar); indiceInteiro = true; return; } } catch (e) { /* sem guarda */ }
+      const pag = async o => (await buscarJson('blog_posts.php?limit=50&offset=' + o));
+      const d = await pag(0), partes = [d.posts]; indice = d.posts.map(preparar); aoCrescer();
+      const faltam = []; for (let o = 50; o < d.total; o += 50) faltam.push(o);
+      const trabalhar = async () => { while (faltam.length) { const o = faltam.shift(); partes[o / 50] = (await pag(o)).posts; indice = partes.flat().map(preparar); aoCrescer(); } };
+      await Promise.all([trabalhar(), trabalhar(), trabalhar()]); indiceInteiro = true;
+      const campos = ({ id, title, subtitle, temas, categoria_nome, image_url, data_br }) => ({ id, title, subtitle, temas, categoria_nome, image_url, data_br });
+      try { sessionStorage.setItem('indice_artigos', JSON.stringify({ em: Date.now(), p: partes.flat().map(campos) })); } catch (e) { /* cheio */ }
+    })().catch(e => { indicePronto = null; console.error('Lista de títulos:', e); throw e; });
+  }
+  function noTitulo(q) { const ps = plano(limpo(q)).split(' ').filter(Boolean); return { ps, posts: indice.filter(p => ps.every(x => p.n.includes(x))) }; }
+  function grifo(texto, ps) {
+    const a = plano(texto), partes = []; let i = 0;
+    while (i < texto.length) {
+      let m = -1, t = 0; ps.forEach(p => { const k = a.indexOf(p, i); if (k >= 0 && (m < 0 || k < m || (k === m && p.length > t))) { m = k; t = p.length; } });
+      if (m < 0) break;
+      partes.push(esc(texto.slice(i, m)), '<mark>', esc(texto.slice(m, m + t)), '</mark>'); i = m + t;
+    }
+    return partes.join('') + esc(texto.slice(i));
+  }
+  async function pagBusca(vez, q) {
+    const c = consultaDe({ busca: q });
+    const [d] = await vez(Promise.all([buscarJson('blog_posts.php?' + c(0)), carregarIndice(() => {}).catch(() => {}), metaPronta]));
+    const { posts: ts } = noTitulo(q), ids = new Set(ts.map(p => +p.id)), frase = plano(limpo(q));
+    // A API procura a frase exata; os títulos com as palavras em outra ordem somam-se ao total.
+    const noTexto = Math.max(0, d.total - ts.filter(p => p.n.includes(frase)).length), total = ts.length + noTexto;
+    const cab = (t, s) => `${trilha('Busca')}<section class="folha"><h1 class="titulo">${t}</h1><p class="sumario" role="status">${s}</p>${VINHETA}`;
+    if (!total) {
+      const mais = [...(meta.temas || [])].sort((a, b) => b.total - a.total).slice(0, 6);
+      return { titulo: 'Busca: ' + q, html: `${cab('Nenhum artigo encontrado', `Busca: «${esc(q)}»`)}<p class="centro">Confira a grafia, tente uma só palavra ou escolha um tema.</p>
+        <h2 class="versalete">Temas com mais artigos</h2><ul class="lista duas">${mais.map(t => `<li><a href="/#tema?id=${+t.id}" data-interno><span>${esc(t.descricao)}</span><small>${esc(t.total)}</small></a></li>`).join('')}</ul>
+        <p class="centro"><a class="botao" href="${BIBLIOTECA}/search?term=${esc(encodeURIComponent(q))}">Procurar «${esc(q)}» na Biblioteca</a></p></section>` };
+    }
+    const fora = p => !ids.has(+p.id), primeiros = d.posts.filter(fora);
+    const grupo = (n, t, ps, cl) => ps ? `<h2 class="versalete">${n} <small>${artigos(t)}</small></h2><div class="cartoes ${cl}">${ps.map(p => cartao(p)).join('')}</div>` : '';
+    return { titulo: 'Busca: ' + q, html: `${cab(`Busca: «${esc(q)}»`, artigos(total) + (total === 1 ? ' encontrado' : ' encontrados'))}${ts.length ? grupo('No título', ts.length, ts.slice(0, 8), 'g-titulo') : ''}${noTexto ? grupo('No texto', noTexto, primeiros, 'g-texto') : ''}</section>`,
+      depois: () => {
+        const g = $('.g-titulo', principal), x = $('.g-texto', principal);
+        if (g && ts.length > 8) {
+          const p = document.createElement('p'); p.className = 'centro'; p.innerHTML = `<button class="botao">Mostrar os ${ts.length} títulos</button>`;
+          p.firstChild.addEventListener('click', () => { g.insertAdjacentHTML('beforeend', ts.slice(8).map(y => cartao(y)).join('')); g.children[8].focus({ preventScroll: true }); p.remove(); }); g.after(p);
+        }
+        if (x) carregarMais(x, c, POR_PAGINA, d.total, fora);
+      } };
+  }
+
+  $$('.busca').forEach((form, k) => {
+    const campo = $('input', form), lista = $('.sugestoes', form); let sel = -1, ops = [];
+    lista.id = 'sugestoes-' + k; campo.setAttribute('aria-controls', lista.id);
+    const mostrar = v => { lista.hidden = !v; campo.setAttribute('aria-expanded', v); if (!v) escolher(-1); };
+    function escolher(i) {
+      sel = i; ops.forEach((o, j) => o.setAttribute('aria-selected', j === i));
+      if (i >= 0) { campo.setAttribute('aria-activedescendant', ops[i].id); ops[i].scrollIntoView({ block: 'nearest' }); } else campo.removeAttribute('aria-activedescendant');
+    }
+    function sugerir() {
+      const q = limpo(campo.value);
+      if (q.length < 2 || document.activeElement !== campo) return mostrar(false);
+      const { ps, posts } = noTitulo(q), temas = (meta.temas || []).filter(t => ps.every(x => plano(t.descricao).includes(x))).slice(0, 3);
+      const op = (href, html, lado, cl) => `<a role="option" tabindex="-1" class="${cl || ''}" href="${esc(href)}" data-interno><span>${html}</span>${lado ? `<small>${esc(lado)}</small>` : ''}</a>`;
+      const nada = !temas.length && !posts.length;
+      lista.innerHTML = (temas.length ? '<div class="versalete" role="presentation">Temas</div>' + temas.map(t => op('/#tema?id=' + t.id, grifo(t.descricao, ps), artigos(t.total))).join('') : '')
+        + (posts.length ? '<div class="versalete" role="presentation">Títulos</div>' + posts.slice(0, 5).map(p => op(linkArtigo(+p.id), grifo(limpo(p.title), ps), p.data_br)).join('') : '')
+        + (nada ? `<div class="vazio" role="presentation">${indiceInteiro ? `Nenhum título ou tema com «${esc(q)}».` : 'Procurando nos títulos…'}</div>` : '')
+        + op('/#busca?q=' + encodeURIComponent(q), nada ? 'Procurar no texto dos artigos' : 'Ver todos os resultados', '', 'todos');
+      ops = $$('a', lista); ops.forEach((o, i) => { o.id = lista.id + '-' + i; });
+      mostrar(true); escolher(-1);
+    }
+    const pedirIndice = () => { if (!indiceInteiro) carregarIndice(() => $$('.busca').forEach(f => f.sugerir())).then(() => $$('.busca').forEach(f => f.sugerir()), () => {}); };
+    form.sugerir = sugerir;
+    campo.addEventListener('focus', () => { pedirIndice(); sugerir(); });
+    campo.addEventListener('input', () => { pedirIndice(); sugerir(); });
+    campo.addEventListener('blur', () => mostrar(false));
+    lista.addEventListener('mousedown', e => e.preventDefault()); // não tira o foco antes do clique
+    form.addEventListener('submit', e => { e.preventDefault(); const q = limpo(campo.value); if (q) { mostrar(false); campo.blur(); ir('/#busca?q=' + encodeURIComponent(q)); } });
+    campo.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !lista.hidden) { e.preventDefault(); e.stopPropagation(); mostrar(false); }
+      else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !lista.hidden) { e.preventDefault(); const n = ops.length; escolher(e.key === 'ArrowDown' ? (sel + 1) % n : (sel <= 0 ? n : sel) - 1); }
+      else if (e.key === 'Enter' && !lista.hidden && sel >= 0) {
+        e.preventDefault(); const h = ops[sel].getAttribute('href');
+        if (e.ctrlKey || e.metaKey) open(h, '_blank', 'noopener'); else { mostrar(false); campo.blur(); ir(h); }
+      }
+    });
+    $('.limpar', form).addEventListener('click', () => { campo.value = ''; mostrar(false); campo.focus(); });
+  });
+
+  /* ---------- Navegação ---------- */
+  const ROTAS = ['home', 'get_all', 'post', 'tema', 'ano', 'categoria', 'busca'];
+  function rotaAtual() {
+    const [r, qs] = [location.hash.slice(1).split('?')[0], new URLSearchParams(location.hash.split('?').slice(1).join('?'))];
+    if (ROTAS.includes(r)) return { r, qs };
+    if (/post\.php$/.test(location.pathname)) return { r: 'post', qs: new URLSearchParams(location.search) };
+    return { r: 'home', qs };
+  }
+  history.scrollRestoration = 'manual';
+  const guardadas = new Map(); let chave = history.state?.k ?? 0, proxima = Date.now(), pedido = 0, atual = null, desenhado = '';
+  function guardar() { if (atual) guardadas.set(chave, { ...atual, nos: [...principal.childNodes], y: document.body.classList.contains('com-menu') ? alturaAntes : scrollY }); }
+  function ir(href) { guardar(); chave = ++proxima; history.pushState({ k: chave }, '', href); desenhar(); }
+
+  function moldura(p) {
+    atual = p; desenhado = location.href;
+    document.title = p.titulo === tituloInicial ? tituloInicial : p.titulo + ' — Ação Restauracionista';
+    document.body.classList.toggle('na-inicial', !!p.frontis);
+    $('#acoes').hidden = !p.acoes; $('#acoes div').innerHTML = p.acoes || '';
+    marcarAtual();
+    const { r, qs } = rotaAtual(); $$('.busca input').forEach(i => { i.value = r === 'busca' ? qs.get('q') || '' : ''; });
+  }
+  async function desenhar() {
+    const meu = ++pedido, vez = async x => { const v = await x; if (meu !== pedido) throw parar; return v; };
+    let { r, qs } = rotaAtual(); const id = parseInt(qs.get('id'), 10);
+    abrirMenu(false);
+    if (r === 'post' && !id) { r = 'home'; history.replaceState({ k: chave }, '', '/'); }
+    // Endereço definitivo do artigo, também para os links antigos (#post?id=N).
+    if (r === 'post' && (location.hash.startsWith('#post') || !/post\.php$/.test(location.pathname))) history.replaceState({ k: chave }, '', linkArtigo(id));
+    if (r !== 'post' && location.pathname !== '/') history.replaceState({ k: chave }, '', '/' + location.hash);
+    atual = null; principal.setAttribute('aria-busy', 'true');
+    document.body.classList.toggle('na-inicial', r === 'home');
+    $('#acoes').hidden = true;
+    principal.innerHTML = '<div class="folha espera" role="status"><span>Carregando…</span></div>'; scrollTo(0, 0);
+    let p;
+    try {
+      p = await (r === 'post' ? pagArtigo(vez, id)
+        : r === 'get_all' ? pagLista(vez, 'Todos os artigos', {})
+        : r === 'tema' ? pagLista(vez, () => meta.temas.find(t => +t.id === id)?.descricao || 'Tema', { tema: id })
+        : r === 'categoria' ? pagLista(vez, () => meta.categorias.find(c => +c.id === id)?.name || 'Categoria', { categoria: id })
+        : r === 'ano' ? pagLista(vez, 'Artigos de ' + (qs.get('ano') || ''), { ano: qs.get('ano') || '' })
+        : r === 'busca' && limpo(qs.get('q')) ? pagBusca(vez, limpo(qs.get('q')))
+        : pagInicio(vez));
+    } catch (e) {
+      if (e === parar || meu !== pedido) return;
+      console.error(e); p = { titulo: 'Não foi possível carregar', html: falha() };
+    }
+    principal.innerHTML = p.html; principal.removeAttribute('aria-busy'); moldura(p); p.depois?.();
+  }
+  addEventListener('popstate', e => {
+    if (location.href === desenhado && (e.state?.k ?? 0) === chave) return;
+    guardar(); chave = e.state?.k ?? ++proxima;
+    if (!e.state) history.replaceState({ k: chave }, '');
+    const g = guardadas.get(chave);
+    if (!g) return void desenhar();
+    pedido++; abrirMenu(false); principal.replaceChildren(...g.nos); principal.removeAttribute('aria-busy'); moldura(g); scrollTo(0, g.y);
+  });
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b?.matches('[data-tentar]')) return void desenhar();
+    if (b?.matches('[data-imprimir]')) return void print();
+    if (b?.matches('[data-copiar]')) return void copiar(b);
+    const a = e.target.closest('a[href]');
+    // Com Ctrl, Cmd, Shift ou Alt, ou com outro botão do mouse, quem decide é o navegador: abre em nova aba ou janela.
+    if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target) return;
+    const h = a.getAttribute('href');
+    if (a.closest('.texto') && h[0] === '#') { // nota de rodapé ou índice do próprio artigo
+      e.preventDefault(); let id = h.slice(1); try { id = decodeURIComponent(id); } catch (x) { /* endereço malformado */ }
+      const alvo = id && $$('[id],a[name]', $('.texto', principal)).find(x => x.id === id || x.getAttribute('name') === id);
+      if (alvo) { alvo.scrollIntoView({ block: 'center' }); $$('.alvo').forEach(x => x.classList.remove('alvo')); alvo.classList.add('alvo'); }
+      return;
+    }
+    if (!a.hasAttribute('data-interno')) return;
+    e.preventDefault(); document.activeElement?.blur?.(); if (a.href === location.href) { abrirMenu(false); scrollTo(0, 0); } else ir(h);
+  });
+  async function copiar(b) {
+    const u = b.dataset.copiar;
+    try { await navigator.clipboard.writeText(u); b.textContent = 'Link copiado'; setTimeout(() => { b.textContent = nomes.copiar; }, 2000); }
+    catch (e) { prompt('Copie o link:', u); }
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { abrirMenu(false); botaoMenu.focus(); } });
+  $('#ver-temas').addEventListener('click', () => abrirMenu(true));
+
+  /* ---------- Voltar ao topo ---------- */
+  const topo = $('#topo'), anel = $('.anel rect', topo); let quadro = 0;
+  function rolar() {
+    quadro = 0; const m = raiz.scrollHeight - innerHeight;
+    const visivel = menu.hidden && scrollY > Math.max(600, innerHeight * .8);
+    topo.classList.toggle('visivel', visivel);
+    anel.setAttribute('stroke-dasharray', (m > 0 ? Math.min(100, scrollY / m * 100) : 0) + ' 100');
+  }
+  const pedirRolar = () => { quadro ||= requestAnimationFrame(rolar); };
+  addEventListener('scroll', pedirRolar, { passive: true }); addEventListener('resize', pedirRolar);
+  topo.addEventListener('click', () => { topo.blur(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
+
+  if (!history.state) history.replaceState({ k: chave }, '');
+  desenhar();
+})();

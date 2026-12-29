@@ -1,0 +1,5 @@
+Goudy Initialen, de Dieter Steffmann (Typographer Mediengestaltung, 2000), segundo as iniciais de Frederic W. Goudy.
+Distribuída no CTAN (https://ctan.org/pkg/initials) sob a LaTeX Project Public License, com permissão do autor:
+https://www.latex-project.org/lppl.txt
+ARQUIVOS MODIFICADOS: esta versão foi dividida em um arquivo por letra, reescalada e convertida para WOFF2.
+O original, sem alterações, está no endereço do CTAN acima.
