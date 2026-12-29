@@ -1,0 +1,59 @@
+/* Ação Restauracionista — fontes. EB Garamond (OFL) e Goudy Initialen (LPPL); licenças em fontes/. */
+@font-face{font-family:"EB Garamond R";src:url(fontes/garamond.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0-24F,U+2B0-36F,U+1E00-1EFF,U+2000-218F,U+2190-2193,U+2212,U+2766,U+FB00-FB06}
+@font-face{font-family:"EB Garamond R";src:url(fontes/garamond-italico.woff2) format("woff2");font-weight:400 800;font-style:italic;font-display:swap;unicode-range:U+0-24F,U+2B0-36F,U+1E00-1EFF,U+2000-218F,U+2190-2193,U+2212,U+2766,U+FB00-FB06}
+@font-face{font-family:"EB Garamond R";src:url(fontes/garamond-grego.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+370-52F,U+1F00-1FFF}
+@font-face{font-family:"EB Garamond R";src:url(fontes/garamond-italico-grego.woff2) format("woff2");font-weight:400 800;font-style:italic;font-display:swap;unicode-range:U+370-52F,U+1F00-1FFF}
+@font-face{font-family:"Goudy A";src:url(fontes/goudy/A.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy B";src:url(fontes/goudy/B.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy C";src:url(fontes/goudy/C.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy D";src:url(fontes/goudy/D.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy E";src:url(fontes/goudy/E.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy F";src:url(fontes/goudy/F.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy G";src:url(fontes/goudy/G.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy H";src:url(fontes/goudy/H.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy I";src:url(fontes/goudy/I.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy J";src:url(fontes/goudy/J.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy K";src:url(fontes/goudy/K.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy L";src:url(fontes/goudy/L.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy M";src:url(fontes/goudy/M.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy N";src:url(fontes/goudy/N.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy O";src:url(fontes/goudy/O.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy P";src:url(fontes/goudy/P.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy Q";src:url(fontes/goudy/Q.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy R";src:url(fontes/goudy/R.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy S";src:url(fontes/goudy/S.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy T";src:url(fontes/goudy/T.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy U";src:url(fontes/goudy/U.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy V";src:url(fontes/goudy/V.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy W";src:url(fontes/goudy/W.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy X";src:url(fontes/goudy/X.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy Y";src:url(fontes/goudy/Y.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Goudy Z";src:url(fontes/goudy/Z.woff2) format("woff2");font-display:block}
+
+/* Letra de cada capitular */
+.acao-capitular[data-letra=A]::before{font-family:"Goudy A"}
+.acao-capitular[data-letra=B]::before{font-family:"Goudy B"}
+.acao-capitular[data-letra=C]::before{font-family:"Goudy C"}
+.acao-capitular[data-letra=D]::before{font-family:"Goudy D"}
+.acao-capitular[data-letra=E]::before{font-family:"Goudy E"}
+.acao-capitular[data-letra=F]::before{font-family:"Goudy F"}
+.acao-capitular[data-letra=G]::before{font-family:"Goudy G"}
+.acao-capitular[data-letra=H]::before{font-family:"Goudy H"}
+.acao-capitular[data-letra=I]::before{font-family:"Goudy I"}
+.acao-capitular[data-letra=J]::before{font-family:"Goudy J"}
+.acao-capitular[data-letra=K]::before{font-family:"Goudy K"}
+.acao-capitular[data-letra=L]::before{font-family:"Goudy L"}
+.acao-capitular[data-letra=M]::before{font-family:"Goudy M"}
+.acao-capitular[data-letra=N]::before{font-family:"Goudy N"}
+.acao-capitular[data-letra=O]::before{font-family:"Goudy O"}
+.acao-capitular[data-letra=P]::before{font-family:"Goudy P"}
+.acao-capitular[data-letra=Q]::before{font-family:"Goudy Q"}
+.acao-capitular[data-letra=R]::before{font-family:"Goudy R"}
+.acao-capitular[data-letra=S]::before{font-family:"Goudy S"}
+.acao-capitular[data-letra=T]::before{font-family:"Goudy T"}
+.acao-capitular[data-letra=U]::before{font-family:"Goudy U"}
+.acao-capitular[data-letra=V]::before{font-family:"Goudy V"}
+.acao-capitular[data-letra=W]::before{font-family:"Goudy W"}
+.acao-capitular[data-letra=X]::before{font-family:"Goudy X"}
+.acao-capitular[data-letra=Y]::before{font-family:"Goudy Y"}
+.acao-capitular[data-letra=Z]::before{font-family:"Goudy Z"}

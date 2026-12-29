@@ -3,6 +3,8 @@
 Este repositório é um módulo de tema para o BookStack 26.12. A tarefa mais comum é **instalar o tema no servidor**.
 O `instalar.sh` faz o trabalho; siga os passos na ordem e responda à pessoa em português.
 
+> **Portal (blog) da Ação Restauracionista:** é outro projeto, na pasta `portal/`. Siga o [portal/AGENTS.md](portal/AGENTS.md), não este guia.
+
 ## Regras
 - Mostre o resultado do passo 2 e **peça autorização antes do passo 3**. É um site no ar.
 - Não mostre nem copie o conteúdo do `.env`: tem senhas.

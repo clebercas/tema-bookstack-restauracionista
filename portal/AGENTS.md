@@ -1,0 +1,95 @@
+# Guia para agentes de IA: Portal da Ação Restauracionista
+
+Página inicial de https://acaorestauracionista.com.br, que é o blog, com a aparência da Biblioteca. HTML, CSS e
+JavaScript puros: sem etapa de build, sem Bootstrap, jQuery nem fontes externas. Responda à pessoa em português.
+
+## Regras
+- É um site no ar. **Mostre o passo 1 e peça autorização antes do passo 2.**
+- O Portal não está em Git no servidor: sem a cópia de segurança do passo 2 não há como voltar.
+- Não altere `api/`, `post.php`, o banco de dados nem as páginas antigas (`biblia.html`, `summa.html` etc.).
+- Não apague `blog.css`, `blog.js` nem `style.css`: servem para desfazer, e o `style.css` é usado pelas páginas antigas.
+- Não copie `testar.py` nem este arquivo para o servidor.
+
+## O que há aqui
+| Arquivo | Para quê |
+|---|---|
+| `index.html` | A página. Serve o início, as listas, a busca e, por meio do `post.php`, todos os artigos |
+| `templates/bible-static/portal/portal.css` | Aparência; as cores estão no começo |
+| `templates/bible-static/portal/portal.js` | Rotas, listas, artigo, busca, modo claro e escuro |
+| `templates/bible-static/portal/fontes.css`, `fontes/`, `img/` | EB Garamond, capitulares Goudy e imagens |
+| `testar.py` | Servidor de teste, só para o computador |
+
+Vão para o servidor **o `index.html` e a pasta `templates/bible-static/portal/`**, nos mesmos caminhos. A pasta é nova e não substitui nada.
+
+## 1. Examinar (não altera nada)
+No servidor, ache a pasta do site: a que tem `index.html`, `post.php` e `api/`.
+```
+SITE=/caminho/do/site
+ls -ld "$SITE"/index.html "$SITE"/post.php "$SITE"/api "$SITE"/templates/bible-static
+grep -c 'home-meta' "$SITE/index.html"              # deve dar 2
+ls -d "$SITE"/templates/bible-static/portal         # se já existir, é uma atualização
+grep -nE 'index\.html|preg_replace|str_replace' "$SITE/post.php"
+```
+O `post.php` lê o `index.html`, troca o título e a descrição e retira o bloco `home-meta`. O novo `index.html` manteve essas linhas
+iguais. Se o `post.php` procurar mais alguma coisa que não esteja no novo arquivo, pare e avise a pessoa.
+
+## 2. Instalar (com autorização)
+Dentro da pasta `portal/` deste repositório, já no servidor. Use `sudo` se a pasta do site exigir.
+```
+COPIA="$HOME/copia-portal-$(date +%Y%m%d-%H%M%S)"; mkdir "$COPIA"
+cp -p "$SITE/index.html" "$COPIA/"
+[ ! -d "$SITE/templates/bible-static/portal" ] || cp -rp "$SITE/templates/bible-static/portal" "$COPIA/portal"
+cp -r templates/bible-static/portal "$SITE/templates/bible-static/"
+chown -R --reference="$SITE/index.html" "$SITE/templates/bible-static/portal"
+chmod -R u=rwX,go=rX "$SITE/templates/bible-static/portal"
+cat index.html > "$SITE/index.html"                 # por último; mantém dono e permissões
+echo "Cópia de segurança em $COPIA"
+```
+Anote o caminho da cópia e diga-o à pessoa.
+
+## 3. Conferir
+```
+U=https://acaorestauracionista.com.br
+for c in / /templates/bible-static/portal/portal.js /templates/bible-static/portal/portal.css \
+  /templates/bible-static/portal/fontes/garamond.woff2 '/api/blog_posts.php?limit=1' '/post.php?id=416'; do
+  curl -s -o /dev/null -w "%{http_code} %{content_type}  $c\n" "$U$c"; done      # todos 200; o .js, como javascript
+curl -s "$U/post.php?id=416" | grep -E '<title>|og:title|og:image"|home-meta'     # dados do artigo, sem "home-meta"
+curl -s "$U/post.php?id=416" | grep -c 'portal/portal.js'                         # deve dar 1
+```
+Se puder ver páginas, confira no celular (390 px) e no computador, em claro e escuro: início, artigo, tema, busca, menu e
+Ctrl+clique num cartão. Peça à pessoa que confira no celular dela. Se algo falhar, desfaça primeiro e investigue depois.
+
+## 4. Desfazer
+```
+cat "$COPIA/index.html" > "$SITE/index.html"
+[ ! -d "$COPIA/portal" ] || cp -r "$COPIA/portal" "$SITE/templates/bible-static/"
+```
+Na primeira instalação basta a primeira linha: a pasta `portal/` pode ficar, porque nada mais a usa.
+
+## Alterar o Portal
+1. Edite os arquivos e teste com `python3 portal/testar.py` (http://localhost:8090). Usa os artigos do site, só para leitura.
+   `--rede` permite abrir no celular, na mesma rede Wi-Fi.
+2. Ao mudar `portal.css`, `portal.js` ou `fontes.css`, aumente o `?v=` correspondente no `index.html`; sem isso o visitante vê a versão antiga.
+3. Confira de 320 a 1440 px. **A maior parte do público usa celular.**
+
+### O que não pode mudar
+- **Links verdadeiros.** Cada cartão é `<a href="/post.php?id=N">`. Ctrl+clique, Cmd+clique e botão do meio têm de abrir nova aba.
+  Não troque por `onclick` nem cancele cliques com tecla auxiliar.
+- **Modo escuro é o padrão.** A escolha do visitante fica em `localStorage.blog_theme` e só é gravada quando ele clica no ícone.
+- **O bloco entre `<!-- home-meta` e `/home-meta -->`**, o `<title>` e a `description` do `index.html`: o `post.php` depende deles.
+- **Endereços antigos:** `/#post?id=N`, `/#tema?id=N`, `/#ano?ano=N`, `/#categoria?id=N`, `/#busca?q=…` e `/#get_all`.
+- `/api` e `/templates` são caminhos absolutos: o Portal supõe estar na raiz do domínio.
+
+### API usada (somente leitura)
+| Endereço | Devolve |
+|---|---|
+| `/api/blog_meta.php` | temas, anos e categorias, com totais |
+| `/api/blog_posts.php?limit=&offset=` com `tema`, `ano`, `categoria` ou `busca` | artigos e `total`; no máximo 50 por vez |
+| `/api/blog_post.php?id=N` | o artigo, com `prev` e `next`; 404 se não existir |
+
+A `busca` procura a frase exata no texto inteiro e ordena por data. Por isso o `portal.js` guarda uma lista de títulos (por 1 hora, na
+aba): dela saem as sugestões e o grupo «No título».
+
+### Problemas conhecidos
+- Os totais de `blog_meta.php` são maiores que os das listas (Gnose: 61 contra 57). A correção é na API.
+- Em alguns artigos (278 e 306, por exemplo) as notas não têm destino no texto, e o clique nelas não faz nada.
