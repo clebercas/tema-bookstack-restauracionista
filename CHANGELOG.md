@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Portal 1.0.1 (separado do tema)
+- O cartão lateral da Biblioteca, que já está no menu, deu lugar ao da Bíblia do Padre Figueiredo, com link para a estante.
+
 ## Portal 1.0.0 (separado do tema)
 - `portal/`: página inicial do Portal (blog) com a aparência da Biblioteca, busca com sugestões e guia para agentes de IA.
 
