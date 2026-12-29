@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Portal 1.0.2 (separado do tema)
+- Menu do celular: link para a estante da Bíblia do Padre Figueiredo, logo abaixo da busca.
+
 ## Portal 1.0.1 (separado do tema)
 - O cartão lateral da Biblioteca, que já está no menu, deu lugar ao da Bíblia do Padre Figueiredo, com link para a estante.
 
