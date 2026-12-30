@@ -33,7 +33,8 @@ A página do BookStack é o original; o Portal lê o banco do Blog, que recebe o
 | `src/EditorBlogPreparar.php` | comando `editor-blog:preparar`: cria os livros "Blog" e "Modelos do Blog", fechados; pode ser repetido ao atualizar |
 | `views/editor-blog/` | lista, painel, faixa, menu e estilo |
 
-- **Quem pode:** quem tem permissão de alterar o livro "Blog". Para incluir um autor, dar à função dele acesso nesse livro e leitura em "Modelos do Blog".
+- **Quem pode:** quem tem permissão de alterar o livro "Blog". Para incluir um autor, dar à função dele, nas permissões desse livro, ver, criar e editar.
+  Os modelos passam a aparecer para ela sozinhos; visitantes e quem não cria artigos nunca os veem.
 - **Imagens:** são copiadas para `app/images/posts/NÚMERO/`, com nome tirado do conteúdo; o Blog não depende da Biblioteca.
   Capa com mais de 1600 px de largura é reduzida.
 - **Banco:** `post.situacao` (`publicado`, `agendado`, `oculto`), `post.atualizado_em`, tabela `post_bookstack` (artigo ↔ página)

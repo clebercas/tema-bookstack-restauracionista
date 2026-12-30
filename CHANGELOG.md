@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Editor do Blog 1.0.3 (separado do tema)
+- Os modelos aparecem só para quem pode criar artigos no livro "Blog". Ao mudar as permissões desse livro, as dos modelos acompanham.
+
 ## Editor do Blog 1.0.2 (separado do tema)
 - Os modelos ficam num livro próprio, "Modelos do Blog", e não aparecem mais entre os artigos. Continuam no editor. Ao atualizar, rodar `editor-blog:preparar` de novo.
 

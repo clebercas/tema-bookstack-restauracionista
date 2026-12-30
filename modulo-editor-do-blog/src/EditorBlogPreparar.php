@@ -26,6 +26,8 @@ class EditorBlogPreparar extends Command
         $livro = $this->livro('editor-blog-livro', 'Blog', 'Artigos do Blog da Ação Restauracionista. Só quem escreve vê este livro.');
         $deModelos = $this->livro('editor-blog-modelos', 'Modelos do Blog', 'Páginas-modelo oferecidas no editor. Altere aqui o texto de cada modelo.');
 
+        EditorBlog::acertarModelos();
+
         // Até a versão 1.0.1 os modelos ficavam no livro "Blog".
         $repo = app(PageRepo::class);
         foreach (Page::query()->where('book_id', $livro->id)->where('template', true)->orderBy('priority')->get() as $pagina) {

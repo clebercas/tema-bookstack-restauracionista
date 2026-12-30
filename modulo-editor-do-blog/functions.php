@@ -1,5 +1,7 @@
 <?php
 
+use BookStack\Activity\ActivityType;
+use BookStack\Entities\Models\Book;
 use BookStack\Facades\Theme;
 use BookStack\Theming\ThemeEvents;
 use BookStack\Theming\ThemeViews;
@@ -31,6 +33,13 @@ Theme::listen(ThemeEvents::ROUTES_REGISTER_WEB_AUTH, function (Router $rotas) {
 Theme::listen(ThemeEvents::THEME_REGISTER_VIEWS, function (ThemeViews $telas) {
     $telas->renderAfter('layouts.parts.header-links-start', 'editor-blog.menu');
     $telas->renderBefore('pages.parts.page-display', 'editor-blog.faixa');
+});
+
+// Mudou quem pode criar artigos no livro "Blog": os modelos acompanham.
+Theme::listen(ThemeEvents::ACTIVITY_LOGGED, function (string $tipo, $detalhe) {
+    if ($tipo === ActivityType::PERMISSIONS_UPDATE && $detalhe instanceof Book && $detalhe->id === EditorBlog::livroId()) {
+        EditorBlog::acertarModelos();
+    }
 });
 
 Theme::registerCommand(new EditorBlogPreparar());

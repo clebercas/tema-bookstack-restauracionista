@@ -5,6 +5,7 @@ use BookStack\Entities\Models\Page;
 use BookStack\Entities\Queries\PageQueries;
 use BookStack\Entities\Repos\PageRepo;
 use BookStack\Entities\Tools\PageContent;
+use BookStack\Entities\Tools\PermissionsUpdater;
 use BookStack\Permissions\Permission;
 use BookStack\Uploads\ImageService;
 use BookStack\Uploads\ImageStorage;
@@ -53,6 +54,21 @@ class EditorBlog
         }
         $livro = static::livro();
         return $livro && userCan(Permission::BookUpdate, $livro);
+    }
+
+    /** Vê os modelos quem pode criar artigos no livro "Blog", e mais ninguém. Os administradores veem tudo. */
+    public static function acertarModelos(): void
+    {
+        $modelos = Book::query()->find(intval(setting('editor-blog-modelos', 0)));
+        $livro = static::livro();
+        if (!$modelos || !$livro) {
+            return;
+        }
+        $funcoes = $livro->permissions()->where('role_id', '<>', 0)->where('view', true)->where('create', true)->pluck('role_id');
+        app(PermissionsUpdater::class)->updateFromApiRequestData($modelos, [
+            'role_permissions'     => $funcoes->map(fn ($id) => ['role_id' => $id, 'view' => true])->all(),
+            'fallback_permissions' => ['inheriting' => false, 'view' => false, 'create' => false, 'update' => false, 'delete' => false],
+        ]);
     }
 
     public static function ehArtigo($pagina): bool
