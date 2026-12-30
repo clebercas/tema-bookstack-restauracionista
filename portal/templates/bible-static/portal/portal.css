@@ -128,11 +128,8 @@ h1.aba{color:var(--tinta);border-bottom:3px solid var(--rubrica);padding-bottom:
 .miolo{display:flex;flex:1;flex-direction:column;gap:6px;padding:12px 16px 14px}
 .miolo strong{color:var(--rubrica);font-size:22px;font-weight:400;line-height:26px;overflow-wrap:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .resumo{line-height:24px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
-.pe{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:auto;line-height:21px}
+.miolo time{margin-top:auto;padding-top:2px;font-size:16px;line-height:21px;font-style:italic;color:var(--suave)}
 .tema{font-variant-caps:small-caps;letter-spacing:.03em;color:var(--rubrica)}
-.pe .tema{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.destaque .tema{white-space:normal}
-.pe time{flex:none;font-size:16px;font-style:italic;color:var(--suave)}
 .destaque{flex-direction:row;align-items:center;gap:28px;border:0}
 .destaque .capa{flex:0 0 50%;border:1px solid var(--ouro)}
 .destaque .miolo{padding:0;gap:10px}

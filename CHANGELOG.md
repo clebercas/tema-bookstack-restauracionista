@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Portal 1.3.0 (separado do tema)
+- Cartões com imagem, título, descrição e data, como na Biblioteca; o tema aparece só dentro do artigo.
+
 ## Portal 1.2.0 (separado do tema)
 - Galeria de imagens nos artigos (`<div class="galeria">`; o modelo está no `portal.css`): miniaturas em mosaico e imagem ampliada sobre a página, com setas, teclado e toque.
 

@@ -77,7 +77,7 @@
     const sub = limpo(p.subtitle), titulo = limpo(p.title);
     return `<a class="cartao${destaque ? ' destaque' : ''}" href="${linkArtigo(+p.id)}" data-interno>${capa(p, !destaque)}
       <span class="miolo"><strong>${esc(titulo)}</strong>${sub && plano(sub) !== plano(titulo) ? `<span class="resumo">${esc(sub)}</span>` : ''}
-      <span class="pe"><span class="tema">${esc(p.temas || p.categoria_nome)}</span><time>${esc(p.data_br)}</time></span></span></a>`;
+      <time>${esc(p.data_br)}</time></span></a>`;
   }
   const grade = ps => `<div class="cartoes">${ps.map(p => cartao(p)).join('')}</div>`;
   const VINHETA = '<div class="vinheta" aria-hidden="true"></div>';
