@@ -1,5 +1,19 @@
 # Histórico de versões
 
+## Editor do Blog 1.0.1 (separado do tema)
+- Depois de publicar, atualizar, agendar, guardar ou tirar do Blog, volta à lista de artigos.
+
+## Editor do Blog 1.0.0 (separado do tema)
+- `modulo-editor-do-blog/`: os artigos do Blog passam a ser escritos na Biblioteca, em Markdown ou no editor visual, com imagens arrastadas, páginas-modelo, agendamento e importação dos artigos existentes. O formulário em Adianti fica como reserva.
+
+## Portal 1.6.0 (separado do tema)
+- `portal/servidor/` e `portal/banco/`: a parte do servidor passa a ser versionada (APIs, `post.php`, `sitemap.php`, `.htaccess` e mudanças no banco).
+- Artigos publicados, agendados ou ocultos; o público só recebe o que está na visão `post_visivel`.
+- Listas e artigo anterior/seguinte pela data, não mais pelo número.
+- Feed novo, sempre atual, em `/rss.xml`.
+- Os totais dos temas agora são iguais aos das listas.
+- Banco: 39 imagens embutidas no texto de 17 artigos viraram arquivos; 1.039 linhas repetidas saíram do feed antigo.
+
 ## 1.3.3
 - Instalador: a conferência final e a limpeza das telas rodam com o usuário do servidor web, dono de `storage/`. Antes, se a pasta `themes` fosse do root, sobravam arquivos do root em `storage/framework` e o site podia dar erro 500 logo depois de instalar.
 

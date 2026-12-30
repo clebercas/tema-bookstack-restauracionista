@@ -8,3 +8,6 @@ __pycache__/
 # Material de projeto, pesado: fica só no computador
 prototipo/
 ativos/
+# Senha do banco do Blog e estado guardado pela mudança do banco
+db_connect_blog.php
+portal/banco/guardado-*/

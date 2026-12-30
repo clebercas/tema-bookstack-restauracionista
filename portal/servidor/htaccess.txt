@@ -1,0 +1,18 @@
+RewriteEngine On
+# O Blog é a página inicial; a Loja saiu do portal (29/12/2026)
+RewriteRule ^(blog|loja|blog-novo)\.html$ / [R=301,L]
+# Sitemap gerado na hora, com os artigos do Blog
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+# Feed RSS gerado na hora
+RewriteRule ^rss\.xml$ rss.php [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+ErrorDocument 404 /nao-encontrada.html
+# Links antigos de posts do blog: /33 -> post.php?id=33 (entrega as tags Open Graph para WhatsApp/Telegram/Facebook)
+RewriteRule ^([0-9]+)/?$ /post.php?id=$1 [R=301,L]
+# Endereços da versão antiga do site: levam à página inicial (30/12/2026)
+RewriteRule ^(artigos|eventos)/?$ / [R=301,L]
+
+# Permitir acesso às subpastas do Adianti
+RewriteRule ^admin-biblia-acao/(.*)$ admin-biblia-acao/$1 [L]
+RewriteRule ^admin-divinum/(.*)$ admin-divinum/$1 [L]

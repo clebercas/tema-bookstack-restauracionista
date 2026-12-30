@@ -6,7 +6,10 @@ JavaScript puros: sem etapa de build, sem Bootstrap, jQuery nem fontes externas.
 ## Regras
 - É um site no ar. **Mostre o passo 1 e peça autorização antes do passo 2.**
 - O Portal não está em Git no servidor: sem a cópia de segurança do passo 2 não há como voltar.
-- Não altere `api/`, `post.php`, o banco de dados nem as páginas antigas (`biblia.html`, `summa.html` etc.).
+- `api/`, `post.php`, `sitemap.php`, `rss.php`, `.htaccess` e o banco têm fonte em `servidor/` e `banco/`. Só os altere se a tarefa pedir, com autorização e cópia de segurança; mude aqui e no servidor juntos.
+- Consulta pública lê a visão `post_visivel`, **nunca** a tabela `post`: ela tem artigos ocultos e agendados.
+- `api/db_connect_blog.php` tem senha: só existe no servidor. Aqui fica o `.exemplo.php`.
+- Não altere as páginas antigas (`biblia.html`, `summa.html` etc.).
 - Não apague `blog.css`, `blog.js` nem `style.css`: servem para desfazer, e o `style.css` é usado pelas páginas antigas.
 - Não copie `testar.py` nem este arquivo para o servidor.
 
@@ -18,6 +21,8 @@ JavaScript puros: sem etapa de build, sem Bootstrap, jQuery nem fontes externas.
 | `templates/bible-static/portal/portal.css` | Aparência; as cores estão no começo |
 | `templates/bible-static/portal/portal.js` | Rotas, listas, artigo, busca, modo claro e escuro |
 | `templates/bible-static/portal/fontes.css`, `fontes/`, `img/` | EB Garamond, capitulares Goudy e imagens |
+| `servidor/` | Parte em PHP: APIs do Blog, `post.php`, `sitemap.php`, `rss.php` e `htaccess.txt` (o `.htaccess` da raiz) |
+| `banco/` | `migrar.php` (ensaia, grava e desfaz) e `permissoes.sql` |
 | `testar.py` | Servidor de teste, só para o computador |
 
 Vão para o servidor **o `index.html`, o `nao-encontrada.html` e a pasta `templates/bible-static/portal/`**, nos mesmos caminhos. A pasta é nova e não substitui nada.
@@ -82,6 +87,8 @@ Na primeira instalação basta a primeira linha: a pasta `portal/` pode ficar, p
 - **Endereços antigos:** `/#post?id=N`, `/#tema?id=N`, `/#ano?ano=N`, `/#categoria?id=N`, `/#busca?q=…` e `/#get_all`.
 - `/api` e `/templates` são caminhos absolutos: o Portal supõe estar na raiz do domínio.
 
+Os artigos são escritos na Biblioteca: ver [modulo-editor-do-blog](../modulo-editor-do-blog/README.md).
+
 ### API usada (somente leitura)
 | Endereço | Devolve |
 |---|---|
@@ -93,5 +100,4 @@ A `busca` procura a frase exata no texto inteiro e ordena por data. Por isso o `
 aba): dela saem as sugestões e o grupo «No título».
 
 ### Problemas conhecidos
-- Os totais de `blog_meta.php` são maiores que os das listas (Gnose: 61 contra 57). A correção é na API.
 - Em alguns artigos (278 e 306, por exemplo) as notas não têm destino no texto, e o clique nelas não faz nada.
