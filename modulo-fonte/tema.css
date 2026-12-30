@@ -367,7 +367,9 @@ p.small,.small{font-size:15px;line-height:1.45}
 .container.very-small{max-width:572px}
 .container.very-small>.card.content-wrap{padding:58px 66px 50px;margin-top:64px}
 .container.very-small>.card.content-wrap>h1{font-size:42px;color:var(--rubrica);text-align:center;margin:0 0 6px}
-.container.very-small>.card.content-wrap:has(#login-form)>h1::before{content:"";display:block;width:76px;height:76px;margin:0 auto 14px;border-radius:50%;border:2px solid var(--ouro);background:#FBF6E9 var(--r9a-logo) center/46px no-repeat}
+/* Na tela Entrar, o medalhão fica sobre a borda da folha, como na página "não encontrado" do Portal. */
+.container.very-small>.card.content-wrap:has(#login-form){margin-top:124px;padding-top:0;overflow:visible}
+.container.very-small>.card.content-wrap:has(#login-form)>h1::before{content:"";display:block;position:relative;width:132px;height:132px;margin:-66px auto 18px;border-radius:50%;background:var(--medalhao) center/contain no-repeat;box-shadow:0 0 0 5px var(--azul),0 0 0 6px var(--ouro),0 0 40px 10px rgba(226,190,112,.28)}
 .container.very-small>.card.content-wrap>h1::after{content:"❦"/"";display:block;height:30px;line-height:30px;font-size:27px;margin-top:12px;background:linear-gradient(var(--ouro),var(--ouro)) left center/calc(50% - 24px) 1px no-repeat,linear-gradient(var(--ouro),var(--ouro)) right center/calc(50% - 24px) 1px no-repeat}
 .container.very-small input:not([type=checkbox]){width:100%;height:48px}
 #login-form{margin-top:12px;position:relative}
@@ -443,6 +445,8 @@ main:has(.r9a-marcador){padding-inline:80px}
   #search-system>.grid>div:first-child{padding:0 20px}
   .content-wrap.card,#search-system .content-wrap.card,main:has(>.page-content),main:has(.r9a-marcador),.container.very-small>.card.content-wrap{padding:22px 18px 36px;border-inline:0;margin-top:0;margin-bottom:0}
   .container.very-small>.card.content-wrap{padding:40px 26px}
+  .container.very-small>.card.content-wrap:has(#login-form){margin-top:84px;padding-top:0}
+  .container.very-small>.card.content-wrap:has(#login-form)>h1::before{width:108px;height:108px;margin:-54px auto 14px}
   .content-wrap.card::before{content:none}
   .content-wrap.card{border-block:0}
   .tri-layout-middle{padding-top:0}

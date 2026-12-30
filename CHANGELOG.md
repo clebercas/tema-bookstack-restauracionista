@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 1.3.2
+- Tela Entrar: a cruz em medalhão, sobre a borda da folha.
+
 ## 1.3.1
 - Cabeçalho e rodapé: a cruz da Ação Restauracionista em medalhão, passando da borda, como no Portal. O desenho vai embutido no CSS e substitui, no cabeçalho, o logotipo das configurações.
 - No computador, a coluna da esquerda começa um pouco mais abaixo, para o medalhão não cobrir o título.
