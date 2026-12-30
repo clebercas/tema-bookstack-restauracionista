@@ -64,7 +64,8 @@
 :root:root header#header::after{content:"";z-index:-2;position:absolute;inset:100% 0 auto;height:6px;border-bottom:1px solid var(--ouro);background:linear-gradient(var(--ouro) 3px,var(--fundo) 3px)}
 :root:root .logo{padding:4px 12px 4px 0;margin:6px 0;gap:20px;background:none!important}
 :root:root .logo-image{content:var(--medalhao);position:relative;top:15px;flex:none;height:92px;width:92px;margin:-23px 0;border-radius:50%;box-shadow:0 0 0 4px var(--azul),0 0 0 5px var(--ouro),0 0 28px 6px rgba(226,190,112,.26)}
-:root:root .logo-text{font-size:27px;color:var(--sobre-azul)}
+:root:root .logo-text{font-size:27px;line-height:1.1;color:var(--sobre-azul)}
+:root:root .logo-text::after{content:"Catolicismo Tradicional";display:block;margin-top:3px;font-size:max(.66em,12px);line-height:1.15;letter-spacing:.02em;color:#E9CB87}
 :root:root header .search-box{width:340px;max-width:100%}
 :root:root header .search-box input,:root:root header .search-box.search-active:focus-within input{width:100%;height:42px;border-radius:0;border:1px solid var(--ouro-claro);background:var(--azul-fundo);color:var(--sobre-azul);font-size:17px;padding-inline-start:40px}
 :root:root header .search-box input::placeholder{color:var(--sobre-azul);opacity:.8;font-style:italic}
@@ -87,6 +88,7 @@
 :root:root body>footer{position:relative;border-top:1px solid var(--ouro);box-shadow:inset 0 4px 0 var(--azul),inset 0 5px 0 var(--ouro);padding:0 16px 30px;margin-top:94px}
 :root:root body>footer::before{content:"";display:block;width:92px;height:92px;margin:-46px auto 16px;border-radius:50%;background:var(--medalhao) center/contain no-repeat;box-shadow:0 0 0 5px var(--azul),0 0 0 6px var(--ouro),0 0 34px 8px rgba(226,190,112,.28)}
 :root:root body>footer a{color:var(--sobre-azul);font-variant-caps:small-caps;font-size:19px;letter-spacing:.03em}
+:root:root body>footer::after{content:"Catolicismo Tradicional";display:block;margin-top:2px;font-size:17px;line-height:1.3;letter-spacing:.02em;color:#E9CB87}
 :root:root .r9a-frontispicio{text-align:center;padding:42px 16px 20px}
 :root:root .r9a-cruz{width:20px;height:20px;color:var(--rubrica);margin:0}
 :root:root .r9a-lema{font-size:clamp(38px,5vw,72px);line-height:1.12;margin:10px 0 12px;text-wrap:balance}
@@ -447,6 +449,14 @@
 :root:root .r9a-marcador-valores{min-width:78px}
 :root:root .r9a-marcador-nome{font-size:21px}
 :root:root .r9a-marcador-usos a,:root:root .r9a-marcador-valores{font-size:17px}
+}
+@media (max-width:389px){
+:root:root .logo{gap:11px}
+:root:root .logo-image{height:52px;width:52px;margin:-7px 0}
+:root:root .logo-text{font-size:17px;white-space:nowrap}
+}
+@media (max-width:349px){
+:root:root .logo-text{font-size:15px}
 }
 :root .primary-background{background-color:var(--azul)!important}
 :root:root .popup-body{background:var(--pagina)!important;color:var(--tinta);border:1px solid var(--ouro);border-radius:0!important}

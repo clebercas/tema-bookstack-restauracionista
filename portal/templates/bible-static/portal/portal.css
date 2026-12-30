@@ -34,6 +34,7 @@ button{cursor:pointer}
 .cabecalho::after{content:"";position:absolute;z-index:-1;inset:100% 0 auto;height:6px;border-bottom:1px solid var(--ouro);background:linear-gradient(var(--ouro) 3px,var(--fundo) 3px)}
 .marca{display:flex;min-height:46px;align-items:center;gap:20px;justify-self:start;color:var(--sobre-azul);font-size:27px;line-height:1.1;text-decoration:none;white-space:nowrap}
 /* O medalhão passa da borda do cabeçalho, como o do rodapé; as margens negativas não deixam a barra crescer. */
+.marca small{display:block;margin-top:3px;font-size:max(.66em,12px);line-height:1.15;letter-spacing:.02em;color:#E9CB87}
 .marca img{position:relative;top:15px;flex:none;width:92px;height:92px;margin:-23px 0;border-radius:50%;box-shadow:0 0 0 4px var(--azul),0 0 0 5px var(--ouro),0 0 28px 6px rgba(226,190,112,.26)}
 .navegacao{display:flex;align-items:center;justify-content:flex-end;gap:24px}
 .navegacao a,#botao-menu{padding:10px 0;border:0;background:none;color:var(--sobre-azul);font-size:19px;text-decoration:none}
@@ -48,6 +49,7 @@ button{cursor:pointer}
 .colunas{flex:1 0 auto}
 .rodape::before{content:"";display:block;width:92px;height:92px;margin:-46px auto 0;border-radius:50%;background:url(img/medalhao.svg) center/contain no-repeat;box-shadow:0 0 0 5px var(--azul),0 0 0 6px var(--ouro),0 0 34px 8px rgba(226,190,112,.28)}
 .rodape p{margin:16px 0 2px;font-variant-caps:small-caps;font-size:23px;letter-spacing:.03em}
+.rodape p.divisa{margin:0 0 6px;font-variant-caps:normal;font-size:19px;line-height:1.3;letter-spacing:.02em;color:#E9CB87}
 .rodape nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px}
 .rodape a{padding:8px 0;color:var(--sobre-azul);font-size:18px;text-decoration:none}
 .rodape a:hover{text-decoration:underline}

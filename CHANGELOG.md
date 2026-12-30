@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 1.3.5
+- "Catolicismo Tradicional" abaixo do nome, no cabeçalho e no rodapé. Em celulares estreitos o nome fica numa linha só.
+
+## Portal 1.6.3 (separado do tema)
+- "Catolicismo Tradicional" abaixo do nome, no cabeçalho e no rodapé.
+
 ## Portal 1.6.2 (separado do tema)
 - Imagem de prévia da página inicial no WhatsApp e nas redes: medalhão, "Ação Restauracionista" e "Catolicismo Tradicional". Os artigos seguem com a própria capa.
 
