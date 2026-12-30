@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Portal 1.4.2 (separado do tema)
+- Cabeçalho: a cruz em medalhão, passando da borda, como no rodapé.
+
 ## Portal 1.4.1 (separado do tema)
 - Rodapé: a cruz da Ação Restauracionista em medalhão (`img/medalhao.svg`), sobre a borda.
 
