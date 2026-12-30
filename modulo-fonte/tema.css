@@ -479,6 +479,25 @@ main:has(.r9a-marcador){padding-inline:80px}
   .r9a-marcador-usos a,.r9a-marcador-valores{font-size:17px}
 }
 
+/* ---------- Janelas: imagens, links, código, confirmação ---------- */
+/* O azul de destaque do modo escuro é claro, próprio para texto; como fundo, vale sempre o azul do cabeçalho. */
+:root .primary-background{background-color:var(--azul)!important}
+.popup-body{background:var(--pagina)!important;color:var(--tinta);border:1px solid var(--ouro);border-radius:0!important}
+.popup-header.primary-background{height:auto;min-height:52px;align-items:center;border-bottom:1px solid var(--ouro)}
+.popup-header .popup-title{color:var(--sobre-azul);font-size:20px;line-height:1.2}
+.popup-header button:not(.popup-header-close){border:1px solid var(--ouro-claro);color:var(--sobre-azul);font-size:17px;line-height:1.2;padding:7px 16px;margin:6px 8px}
+.popup-header button:not(.popup-header-close):hover{background:var(--azul-fundo)}
+.popup-header .popup-header-close{color:var(--sobre-azul);align-self:stretch}
+.popup-header :focus-visible{outline-color:var(--ouro-claro);outline-offset:-3px}
+.popup-footer{border-top:1px solid var(--linha);height:auto;align-items:center}
+.popup-footer .button{margin:8px 12px;padding:8px 20px;background:var(--azul);color:var(--sobre-azul);border:1px solid var(--ouro)}
+.popup-footer .button:hover{background:var(--azul-fundo)}
+.image-manager-sidebar{border-color:var(--linha)!important}
+.image-manager-filter-bar{background:var(--fundo)!important;border-bottom:1px solid var(--linha)}
+.image-manager-filter-bar-bg{display:none}
+.image-manager-filters{border:1px solid var(--ouro);border-radius:0;box-shadow:none}
+.image-manager-filters button{background:var(--pagina)!important;border-color:var(--linha)!important}
+
 /* ---------- Impressão ---------- */
 @media print{
   html,html.dark-mode,.card{background:#fff!important}

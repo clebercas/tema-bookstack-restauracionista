@@ -448,6 +448,22 @@
 :root:root .r9a-marcador-nome{font-size:21px}
 :root:root .r9a-marcador-usos a,:root:root .r9a-marcador-valores{font-size:17px}
 }
+:root .primary-background{background-color:var(--azul)!important}
+:root:root .popup-body{background:var(--pagina)!important;color:var(--tinta);border:1px solid var(--ouro);border-radius:0!important}
+:root:root .popup-header.primary-background{height:auto;min-height:52px;align-items:center;border-bottom:1px solid var(--ouro)}
+:root:root .popup-header .popup-title{color:var(--sobre-azul);font-size:20px;line-height:1.2}
+:root:root .popup-header button:not(.popup-header-close){border:1px solid var(--ouro-claro);color:var(--sobre-azul);font-size:17px;line-height:1.2;padding:7px 16px;margin:6px 8px}
+:root:root .popup-header button:not(.popup-header-close):hover{background:var(--azul-fundo)}
+:root:root .popup-header .popup-header-close{color:var(--sobre-azul);align-self:stretch}
+:root:root .popup-header :focus-visible{outline-color:var(--ouro-claro);outline-offset:-3px}
+:root:root .popup-footer{border-top:1px solid var(--linha);height:auto;align-items:center}
+:root:root .popup-footer .button{margin:8px 12px;padding:8px 20px;background:var(--azul);color:var(--sobre-azul);border:1px solid var(--ouro)}
+:root:root .popup-footer .button:hover{background:var(--azul-fundo)}
+:root:root .image-manager-sidebar{border-color:var(--linha)!important}
+:root:root .image-manager-filter-bar{background:var(--fundo)!important;border-bottom:1px solid var(--linha)}
+:root:root .image-manager-filter-bar-bg{display:none}
+:root:root .image-manager-filters{border:1px solid var(--ouro);border-radius:0;box-shadow:none}
+:root:root .image-manager-filters button{background:var(--pagina)!important;border-color:var(--linha)!important}
 @media print{
 :root:root,:root:root.dark-mode,:root:root .card{background:#fff!important}
 :root:root .content-wrap.card{border:0;padding:0}

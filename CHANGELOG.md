@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 1.3.4
+- Janelas (imagens, links, código, confirmação) e número da página nas listas: no modo escuro, o alto usa o azul do cabeçalho em vez do azul claro; botão de enviar imagem com borda dourada; fundo nos tons do tema.
+
 ## Editor do Blog 1.0.3 (separado do tema)
 - Os modelos aparecem só para quem pode criar artigos no livro "Blog". Ao mudar as permissões desse livro, as dos modelos acompanham.
 
