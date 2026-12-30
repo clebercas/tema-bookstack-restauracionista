@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 1.3.3
+- Instalador: a conferência final e a limpeza das telas rodam com o usuário do servidor web, dono de `storage/`. Antes, se a pasta `themes` fosse do root, sobravam arquivos do root em `storage/framework` e o site podia dar erro 500 logo depois de instalar.
+
 ## 1.3.2
 - Tela Entrar: a cruz em medalhão, sobre a borda da folha.
 

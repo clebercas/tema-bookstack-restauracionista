@@ -74,13 +74,17 @@ command -v php >/dev/null || falha "php não encontrado no terminal"
 
 # ---------- Usuário: nunca deixar arquivos do root para o servidor web ----------
 DONO=$(stat -L -c %U themes); EU=$(id -un)
-roda() {
-    if [ "$EU" = "$DONO" ] || [ "$EU" != root ]; then "$@"
-    elif command -v s6-setuidgid >/dev/null; then s6-setuidgid "$DONO" "$@"
-    elif command -v runuser >/dev/null; then runuser -u "$DONO" -- "$@"
-    elif command -v sudo >/dev/null; then sudo -E -u "$DONO" "$@"
+# O dono dos temas pode não ser o servidor web; o que grava em storage/ roda como o dono de lá.
+WEB=$(stat -L -c %U storage/framework/views 2>/dev/null) || WEB=$DONO
+como() { # usuário comando...
+    quem=$1; shift
+    if [ "$EU" = "$quem" ] || [ "$EU" != root ]; then "$@"
+    elif command -v s6-setuidgid >/dev/null; then s6-setuidgid "$quem" "$@"
+    elif command -v runuser >/dev/null; then runuser -u "$quem" -- "$@"
+    elif command -v sudo >/dev/null; then sudo -E -u "$quem" "$@"
     else "$@"; fi
 }
+roda() { como "$DONO" "$@"; }
 php_bs() { # código PHP com o BookStack carregado
     roda php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php";
         $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); '"$1" </dev/null 2>/dev/null
@@ -130,7 +134,7 @@ por_env() { # chave valor ("" apaga); mantém dono, permissão e atalho do arqui
 }
 limpar() {
     if [ -f bootstrap/cache/config.php ]; then roda php artisan config:cache </dev/null >/dev/null 2>&1; fi
-    roda php artisan view:clear </dev/null >/dev/null 2>&1
+    como "$WEB" php artisan view:clear </dev/null >/dev/null 2>&1
 }
 COPIAS=storage/backups
 desfazer() {
@@ -203,7 +207,7 @@ fi
 limpar
 
 # ---------- Prova: a página de entrada abre e traz o tema ----------
-PROVA=$(roda php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php";
+PROVA=$(como "$WEB" php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php";
     $r = $app->make(Illuminate\Contracts\Http\Kernel::class)->handle(BookStack\Http\Request::create("/login"));
     echo $r->getStatusCode(), str_contains($r->getContent(), "/restauracionista/tema.css") ? " tema" : " sem-tema";' </dev/null 2>/dev/null)
 [ "$PROVA" = "200 tema" ] || voltar "a página de entrada não abriu com o tema (${PROVA:-sem resposta})"
