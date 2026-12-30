@@ -10,6 +10,9 @@
 - Cabeçalho e rodapé: a cruz da Ação Restauracionista em medalhão, passando da borda, como no Portal. O desenho vai embutido no CSS e substitui, no cabeçalho, o logotipo das configurações.
 - No computador, a coluna da esquerda começa um pouco mais abaixo, para o medalhão não cobrir o título.
 
+## Portal 1.5.0 (separado do tema)
+- Artigos, só na exibição: imagens e vídeos no centro; letra ornada também quando o texto abre com negrito, itálico, link ou imagem; `<br><br>` vira parágrafo; em artigo sem títulos, linhas curtas em negrito viram subtítulos; imagem que não abre fica escondida.
+
 ## Portal 1.4.2 (separado do tema)
 - Cabeçalho: a cruz em medalhão, passando da borda, como no rodapé.
 

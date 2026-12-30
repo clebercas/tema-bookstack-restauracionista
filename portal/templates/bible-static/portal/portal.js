@@ -149,30 +149,132 @@
       ${p.prev || p.next ? VINHETA + `<nav class="vizinhos" aria-label="Outros artigos">${viz(p.prev, 'Artigo anterior', 'antes')}${viz(p.next, 'Artigo seguinte', 'depois')}</nav>` : ''}</article>`,
       depois: () => arrumarTexto($('.texto', principal), titulo) };
   }
+  // Arrumação só na exibição: o texto guardado no banco não muda.
+  const BLOCO = 'p,div,ul,ol,dl,table,blockquote,figure,h1,h2,h3,h4,h5,h6,hr,pre,section,article,aside,details,center';
+  const MIDIA = 'img,iframe,video', FORA = '.galeria,table,pre';
+  const emBranco = n => n.nodeType === 8 || (n.nodeType === 3 && !n.data.trim());
+  const ehBloco = n => n.nodeType === 1 && (n.matches(BLOCO) || !!n.querySelector(BLOCO));
+  const semNada = e => !e.textContent.trim() && !e.querySelector(MIDIA);
+  function* folhas(e) { const w = document.createTreeWalker(e, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT); while (w.nextNode()) if (!w.currentNode.firstChild) yield w.currentNode; }
+  const inteiro = (p, marcas) => [...folhas(p)].every(n => n.nodeType !== 3 || !n.data.trim() || !!n.parentElement.closest(marcas)?.closest('p')?.isSameNode(p));
+
   function arrumarTexto(texto, titulo) {
-    texto.querySelectorAll('p').forEach(p => { if (!p.textContent.trim() && !p.querySelector('img,iframe,video,br')) p.remove(); });
+    paragrafos(texto);
     // O título repetido no começo do texto sai da vista.
     const h = $('h1,h2,h3', texto), so = s => plano(s).replace(/[^\p{L}\p{N}]/gu, '');
     if (h && so(h.textContent) === so(titulo) && !textoAntes(texto, h)) h.hidden = true;
+    midia(texto); subtitulos(texto);
     $$('table', texto).forEach(t => { const d = document.createElement('div'); d.className = 'rolagem'; d.tabIndex = 0; t.before(d); d.append(t); });
-    $$('img', texto).forEach(i => { i.loading = 'lazy'; });
     $$('a[target=_blank]', texto).forEach(a => { a.rel = 'noopener'; });
     capitular(texto);
   }
   function textoAntes(texto, h) { const r = document.createRange(); r.setStart(texto, 0); r.setEndBefore(h); return r.toString().trim() !== ''; }
-  // Mesma regra da Biblioteca: letra ornada no primeiro parágrafo longo, se estiver entre os 8 primeiros.
+
+  // Texto solto e <div> viram <p>; linha em branco feita com <br><br> vira parágrafo; <br> nas pontas e parágrafo vazio saem.
+  function paragrafos(texto) {
+    [texto, ...$$('div,section,article', texto)].filter(d => !d.closest('.galeria,table')).forEach(d => {
+      if (d !== texto && !ehBlocoDentro(d)) {
+        if (d.matches('div') && d.textContent.trim()) { const p = document.createElement('p'); for (const a of d.attributes) p.setAttribute(a.name, a.value); p.append(...d.childNodes); d.replaceWith(p); }
+        return;
+      }
+      let p = null;
+      [...d.childNodes].forEach(n => {
+        if (ehBloco(n)) { p = null; return; }
+        if (!p) { if (emBranco(n)) return; p = document.createElement('p'); n.before(p); }
+        p.append(n);
+      });
+    });
+    $$('p', texto).filter(p => !p.closest(FORA)).forEach(p => {
+      const bs = $$('br', p);
+      bs.forEach((a, i) => {
+        const b = bs[i + 1]; if (!b) return;
+        const r = document.createRange(); r.setStartAfter(a); r.setEndBefore(b);
+        if (r.toString().trim() || r.cloneContents().querySelector(MIDIA)) return;
+        r.setStart(p, 0); r.setEndBefore(a);
+        const novo = p.cloneNode(false); novo.append(r.extractContents()); p.before(novo);
+        for (let e = a.parentElement; e; e = e === p ? null : e.parentElement) e.removeAttribute('id'); // o id fica na primeira parte
+        aparar(novo);
+      });
+      aparar(p);
+    });
+  }
+  const ehBlocoDentro = e => !!e.querySelector(BLOCO);
+  function aparar(p) {
+    for (const fs of [[...folhas(p)], [...folhas(p)].reverse()]) for (const n of fs) {
+      if (n.nodeName === 'BR') n.remove();
+      else if (n.nodeType === 3) { if (n.data.trim()) break; n.data = ''; }
+      else if (n.matches(MIDIA)) break;
+    }
+    if (semNada(p)) p.remove();
+  }
+
+  // Imagens e vídeos no centro. Ficam na linha só os sinais pequenos no meio de uma frase.
+  function midia(texto) {
+    $$('img', texto).forEach(i => {
+      i.loading = 'lazy';
+      if (i.closest('.galeria')) return;
+      i.addEventListener('error', () => { i.hidden = true; const b = i.closest('p,figure'); if (b && !b.textContent.trim() && !$$(MIDIA, b).some(x => !x.hidden)) b.hidden = true; });
+      if (i.closest('table')) return;
+      let p = i.closest('p');
+      if (p && p.textContent.trim()) {
+        const vizinho = lado => { let n = i; while (n !== p && !n[lado]) n = n.parentNode; n = n === p ? null : n[lado]; while (n && emBranco(n)) n = n[lado]; return n; };
+        const antes = vizinho('previousSibling'), depois = vizinho('nextSibling');
+        if (antes && antes.nodeName !== 'BR') {
+          const medir = () => { if (i.naturalHeight && i.naturalHeight <= 40) i.classList.add('na-linha'); };
+          i.addEventListener('load', medir); if (i.complete) medir();
+        }
+        if (antes?.nodeName === 'BR') antes.remove();
+        if (depois?.nodeName === 'BR') depois.remove();
+        if (!antes) { // imagem que abre o parágrafo: vai para um próprio, para a letra ornada ficar com o texto
+          const r = document.createRange(); r.setStart(p, 0); r.setEndAfter(i);
+          if (!r.toString().trim() && p.textContent.trim().length > 160) { const novo = document.createElement('p'); novo.append(r.extractContents()); p.before(novo); aparar(p); p = novo; }
+        }
+        if (p.textContent.trim() && p.textContent.trim().length <= 160) p.classList.add('legenda');
+      }
+    });
+    $$('p,h1,h2,h3,h4,h5,h6,div,center', texto).forEach(b => { if (!b.closest(FORA) && b.querySelector('img') && !b.textContent.trim() && !ehBlocoDentro(b)) b.classList.add('so-imagem'); });
+  }
+
+  // Em artigo sem nenhum título, a linha curta toda em negrito antes de um parágrafo comum é um subtítulo.
+  function subtitulos(texto) {
+    if ($$('h1,h2,h3,h4,h5,h6', texto).some(h => !h.hidden)) return;
+    const negrito = p => inteiro(p, 'strong,b');
+    let s = $$('p', texto).filter(p => {
+      const t = p.textContent.trim(), d = p.nextElementSibling;
+      return !p.closest('blockquote,li,table') && t.length > 2 && t.length < 110 && !/[,;»”"]$/.test(t) && /^[\p{Lu}\d]/u.test(t) && !p.querySelector('br,' + MIDIA)
+        && negrito(p) && d && d.matches('p,ul,ol,blockquote') && d.textContent.trim().length > 60 && !(d.matches('p') && negrito(d));
+    });
+    const vezes = {}; s.forEach(p => { const t = p.textContent.trim(); vezes[t] = (vezes[t] || 0) + 1; }); // nome que se repete é de quem fala, não subtítulo
+    s = s.filter(p => vezes[p.textContent.trim()] === 1);
+    if (s.length > 1) s.forEach(p => { p.classList.add('subtitulo'); p.setAttribute('role', 'heading'); p.setAttribute('aria-level', '2'); });
+  }
+
+  // Letra ornada no primeiro parágrafo longo de texto corrido, entre os 10 primeiros sem contar linhas curtas ou centralizadas. Notas, fontes, perguntas,
+  // versículos e citações iniciais são saltados; um começo em negrito, itálico ou link não impede.
+  const ROTULO = /^(?:(?:notas?|resum[eo]n?|abstract|fontes?|fuentes?|postage[mn]|publica\S+|tradu\S+|observa\S+|autor|descri\S+|pergunta|resposta|pregunta|respuesta|quest\S+)(?![\p{L}])[^:]{0,40}:|(?:extra[ií]do|extra[ck]?to|publicado)\s|n\.\s?d[oe]\s|ver\.\s|[PRAQ]\s?[.:]\s|[IVXLCDM]+\s*[.)–—-])/iu;
+  const NUM1 = /^\s*(1\s?[.ºª°)–—-]+\s*)(\p{Lu})/u;
   function capitular(texto) {
-    const p = $$('p', texto).filter(x => !x.closest('blockquote,table,li') && x.textContent.trim()).slice(0, 8).find(x => x.textContent.trim().length > 130);
-    const no = p && p.firstChild, m = no && no.nodeType === 3 && no.data.match(/^\s*(\p{Lu})/u);
-    if (!m || getComputedStyle(p).textAlign === 'center' || /^\s*[IVXLCDM]+\s*[.)–—-]/.test(no.data)) return;
-    const [base, sinal] = m[1].normalize('NFD');
-    if (!/^[A-Z]$/.test(base)) return;
+    const ps = $$('p', texto).filter(p => !p.closest('blockquote,table,li,figure') && p.textContent.trim().length > 40 && getComputedStyle(p).textAlign !== 'center').slice(0, 10);
+    // Texto que começa por outro número (versículos) fica sem a letra; o «1.» das encíclicas sobe para a linha de cima.
+    const longo = ps.find(p => p.textContent.trim().length > 130);
+    if (longo && /^\d+\s?[.)]/.test(longo.textContent.trim()) && !NUM1.test(longo.textContent)) return;
+    const bons = ps.map(p => {
+      const no = [...folhas(p)].find(n => n.nodeType === 3 ? n.data.trim() : n.matches(MIDIA)), t = p.textContent.trim();
+      const m = no?.nodeType === 3 && no.data.match(p === longo && NUM1.test(no.data) ? NUM1 : /^\s*()(\p{Lu})/u);
+      if (!m || t.length <= 130 || ROTULO.test(t) || !/^[A-Z]$/.test(m[2].normalize('NFD')[0])) return null;
+      for (let e = no.parentElement; e !== p; e = e.parentElement) if (!e.matches('a,b,strong,em,i,u,span,font')) return null;
+      return { p, no, m };
+    }).filter(Boolean);
+    const c = bons.find(x => !inteiro(x.p, 'strong,b,em,i')) || bons[0];
+    if (!c) return;
+    const { p, no, m } = c, [base, sinal] = m[2].normalize('NFD');
     no.data = no.data.slice(m[0].length);
     const s = document.createElement('span');
-    s.className = 'capitular'; s.dataset.letra = base; s.style.setProperty('--goudy', `"Goudy ${base}"`); s.textContent = m[1];
+    s.className = 'capitular'; s.dataset.letra = base; s.style.setProperty('--goudy', `"Goudy ${base}"`); s.textContent = m[2];
     const acento = { '\u0301': '\u00B4', '\u0300': '\u0060', '\u0302': '\u02C6', '\u0303': '\u02DC' }[sinal];
     if (acento) s.dataset.acento = acento;
     p.prepend(s); p.classList.add('com-capitular');
+    if (m[1]) { const n = document.createElement('span'); n.className = 'numero'; n.textContent = m[1]; p.prepend(n); }
   }
 
   /* ---------- Busca ---------- */

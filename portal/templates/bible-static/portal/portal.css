@@ -164,8 +164,18 @@ h1.aba{color:var(--tinta);border-bottom:3px solid var(--rubrica);padding-bottom:
 .texto :is(h1,h2){font-size:32px}.texto h3{font-size:27px}.texto h4{font-size:24px}.texto :is(h5,h6){font-size:21px;font-style:italic}
 .texto blockquote{margin:20px 34px;font-size:.94em;line-height:1.5;font-style:italic}
 .texto :is(ul,ol){padding-inline-start:1.5em}.texto li{margin-bottom:8px}
-.texto img{max-width:100%;height:auto!important;margin:10px 0}
-.texto :is(iframe,video){max-width:100%}
+.texto img{display:block;max-width:100%;height:auto!important;margin:22px auto}
+.texto :is(img,figure):is([style*=float],[align=left],[align=right]){float:none!important;margin-inline:auto!important}
+.texto img.na-linha{display:inline;margin:0;vertical-align:middle}
+.texto .so-imagem{text-align:center!important}
+.texto .so-imagem img{display:inline-block;margin:10px 6px;vertical-align:middle}
+.texto p.legenda{text-align:center!important;hyphens:none}
+.texto figure{margin:22px 0;text-align:center}.texto figure img{margin:0 auto}
+.texto figcaption{margin-top:8px;font-size:18px;line-height:1.4;font-style:italic;color:var(--suave)}
+.texto :is(iframe,video){display:block;max-width:100%;margin:22px auto}
+.texto iframe[src*="youtu"]{width:100%;max-width:640px;height:auto;aspect-ratio:16/9;border:0}
+.texto p.subtitulo{clear:both;margin:1.4em 0 .6em;color:var(--rubrica);font-size:24px!important;line-height:1.25!important;text-align:start;hyphens:none;text-wrap:balance}
+.texto p.subtitulo :is(strong,b){font-weight:400}
 .texto hr{width:40%;height:1px;margin:28px auto;border:0;background:var(--ouro)}
 .texto pre,.texto code{font-family:inherit;white-space:pre-wrap}
 .rolagem{overflow-x:auto;margin:20px 0}
@@ -179,6 +189,7 @@ h1.aba{color:var(--tinta);border-bottom:3px solid var(--rubrica);padding-bottom:
 .capitular::before{content:attr(data-letra);position:absolute;inset:0;font:400 90px/90px var(--goudy);color:var(--capitular);background:var(--capitular-letra)}
 .capitular[data-acento]{margin-top:22px}
 .capitular[data-acento]::after{content:attr(data-acento);position:absolute;inset:-24px 0 auto;height:24px;overflow:hidden;font-size:52px;line-height:52px;text-align:center;color:var(--rubrica)}
+.texto .numero{display:block;margin-bottom:2px;color:var(--rubrica)}
 .vizinhos{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 .vizinhos a{color:var(--tinta);font-size:18px;line-height:25px;text-decoration:none}
 .vizinhos a:hover{text-decoration:underline}
