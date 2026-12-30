@@ -2,7 +2,7 @@
    Endereços: /  ·  /post.php?id=N  ·  /#get_all  ·  /#tema?id=N  ·  /#ano?ano=N  ·  /#categoria?id=N  ·  /#busca?q=… */
 (function () {
   'use strict';
-  const API = '/api', POR_PAGINA = 9, SITE = 'https://acaorestauracionista.com.br';
+  const API = '/api', POR_PAGINA = 12, SITE = 'https://acaorestauracionista.com.br';
   const BIBLIOTECA = 'https://biblioteca.acaorestauracionista.com.br';
   const raiz = document.documentElement, $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
   const principal = $('#conteudo'), menu = $('#menu'), tituloInicial = 'Ação Restauracionista — Catolicismo Tradicional';
@@ -108,16 +108,16 @@
     });
     alvo.after(p);
   }
-  const consultaDe = filtro => desde => new URLSearchParams({ limit: POR_PAGINA, offset: desde, ...filtro });
+  const consultaDe = filtro => (desde, limite = POR_PAGINA) => new URLSearchParams({ limit: limite, offset: desde, ...filtro });
 
   /* ---------- Páginas ---------- */
   const parar = Symbol('outra página foi pedida');
   async function pagInicio(vez) {
-    const q = consultaDe({}), d = await vez(buscarJson('blog_posts.php?' + q(0)));
+    const q = consultaDe({}), d = await vez(buscarJson('blog_posts.php?' + q(0, POR_PAGINA + 1))); // o destaque e a grade inteira
     const [primeiro, ...resto] = d.posts || [];
     if (!primeiro) return { titulo: tituloInicial, html: aviso('Nenhum artigo', 'Ainda não há artigos publicados.') };
     return { titulo: tituloInicial, frontis: true, html: `<section class="folha"><div class="topo-lista"><h1 class="aba">Últimos artigos</h1><a class="aba" href="/#get_all" data-interno>Todos</a><em>${artigos(d.total)}</em></div>
-      ${cartao(primeiro, true)}${VINHETA}${grade(resto)}</section>`, depois: () => carregarMais($('.cartoes', principal), q, POR_PAGINA, d.total) };
+      ${cartao(primeiro, true)}${VINHETA}${grade(resto)}</section>`, depois: () => carregarMais($('.cartoes', principal), q, POR_PAGINA + 1, d.total) };
   }
   async function pagLista(vez, nome, filtro) {
     const q = consultaDe(filtro), [d] = await vez(Promise.all([buscarJson('blog_posts.php?' + q(0)), typeof nome === 'function' ? metaPronta : null]));
@@ -214,12 +214,12 @@
     }
     const fora = p => !ids.has(+p.id), primeiros = d.posts.filter(fora);
     const grupo = (n, t, ps, cl) => ps ? `<h2 class="versalete">${n} <small>${artigos(t)}</small></h2><div class="cartoes ${cl}">${ps.map(p => cartao(p)).join('')}</div>` : '';
-    return { titulo: 'Busca: ' + q, html: `${cab(`Busca: «${esc(q)}»`, artigos(total) + (total === 1 ? ' encontrado' : ' encontrados'))}${ts.length ? grupo('No título', ts.length, ts.slice(0, 8), 'g-titulo') : ''}${noTexto ? grupo('No texto', noTexto, primeiros, 'g-texto') : ''}</section>`,
+    return { titulo: 'Busca: ' + q, html: `${cab(`Busca: «${esc(q)}»`, artigos(total) + (total === 1 ? ' encontrado' : ' encontrados'))}${ts.length ? grupo('No título', ts.length, ts.slice(0, 12), 'g-titulo') : ''}${noTexto ? grupo('No texto', noTexto, primeiros, 'g-texto') : ''}</section>`,
       depois: () => {
         const g = $('.g-titulo', principal), x = $('.g-texto', principal);
-        if (g && ts.length > 8) {
+        if (g && ts.length > 12) {
           const p = document.createElement('p'); p.className = 'centro'; p.innerHTML = `<button class="botao">Mostrar os ${ts.length} títulos</button>`;
-          p.firstChild.addEventListener('click', () => { g.insertAdjacentHTML('beforeend', ts.slice(8).map(y => cartao(y)).join('')); g.children[8].focus({ preventScroll: true }); p.remove(); }); g.after(p);
+          p.firstChild.addEventListener('click', () => { g.insertAdjacentHTML('beforeend', ts.slice(12).map(y => cartao(y)).join('')); g.children[12].focus({ preventScroll: true }); p.remove(); }); g.after(p);
         }
         if (x) carregarMais(x, c, POR_PAGINA, d.total, fora);
       } };

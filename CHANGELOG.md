@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Portal 1.1.0 (separado do tema)
+- Cartões no tamanho dos da Biblioteca: três por linha no computador, título em até 3 linhas e tema em uma só.
+- Listas de 12 em 12 artigos; a página inicial traz o destaque e mais 12.
+
 ## Portal 1.0.2 (separado do tema)
 - Menu do celular: link para a estante da Bíblia do Padre Figueiredo, logo abaixo da busca.
 
