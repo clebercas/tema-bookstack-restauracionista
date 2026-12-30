@@ -14,12 +14,13 @@ JavaScript puros: sem etapa de build, sem Bootstrap, jQuery nem fontes externas.
 | Arquivo | Para quê |
 |---|---|
 | `index.html` | A página. Serve o início, as listas, a busca e, por meio do `post.php`, todos os artigos |
+| `nao-encontrada.html` | Página de erro 404, completa em si mesma. O `.htaccess` a usa nos endereços inexistentes (`ErrorDocument 404 /nao-encontrada.html`) e o `post.php`, nos artigos inexistentes |
 | `templates/bible-static/portal/portal.css` | Aparência; as cores estão no começo |
 | `templates/bible-static/portal/portal.js` | Rotas, listas, artigo, busca, modo claro e escuro |
 | `templates/bible-static/portal/fontes.css`, `fontes/`, `img/` | EB Garamond, capitulares Goudy e imagens |
 | `testar.py` | Servidor de teste, só para o computador |
 
-Vão para o servidor **o `index.html` e a pasta `templates/bible-static/portal/`**, nos mesmos caminhos. A pasta é nova e não substitui nada.
+Vão para o servidor **o `index.html`, o `nao-encontrada.html` e a pasta `templates/bible-static/portal/`**, nos mesmos caminhos. A pasta é nova e não substitui nada.
 
 ## 1. Examinar (não altera nada)
 No servidor, ache a pasta do site: a que tem `index.html`, `post.php` e `api/`.
@@ -42,6 +43,7 @@ cp -p "$SITE/index.html" "$COPIA/"
 cp -r templates/bible-static/portal "$SITE/templates/bible-static/"
 chown -R --reference="$SITE/index.html" "$SITE/templates/bible-static/portal"
 chmod -R u=rwX,go=rX "$SITE/templates/bible-static/portal"
+cp nao-encontrada.html "$SITE/"
 cat index.html > "$SITE/index.html"                 # por último; mantém dono e permissões
 echo "Cópia de segurança em $COPIA"
 ```
@@ -69,7 +71,7 @@ Na primeira instalação basta a primeira linha: a pasta `portal/` pode ficar, p
 ## Alterar o Portal
 1. Edite os arquivos e teste com `python3 portal/testar.py` (http://localhost:8090). Usa os artigos do site, só para leitura.
    `--rede` permite abrir no celular, na mesma rede Wi-Fi.
-2. Ao mudar `portal.css`, `portal.js` ou `fontes.css`, aumente o `?v=` correspondente no `index.html`; sem isso o visitante vê a versão antiga.
+2. Ao mudar `portal.css`, `portal.js` ou `fontes.css`, aumente o `?v=` correspondente no `index.html` e no `nao-encontrada.html`; sem isso o visitante vê a versão antiga.
 3. Confira de 320 a 1440 px. **A maior parte do público usa celular.**
 
 ### O que não pode mudar

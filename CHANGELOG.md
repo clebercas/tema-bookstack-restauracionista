@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Portal 1.4.0 (separado do tema)
+- Página própria para artigo ou endereço não encontrado (`nao-encontrada.html`), com a cruz, busca e atalhos.
+
 ## Portal 1.3.0 (separado do tema)
 - Cartões com imagem, título, descrição e data, como na Biblioteca; o tema aparece só dentro do artigo.
 

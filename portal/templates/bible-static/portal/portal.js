@@ -12,7 +12,7 @@
   const limpo = s => String(s ?? '').replace(/\s+/g, ' ').trim();
   // Minúsculas sem acento, mantendo o comprimento (o grifo depende disso).
   const plano = s => Array.from(String(s ?? ''), c => (c.normalize('NFD')[0].toLowerCase() + c).slice(0, c.length)).join('');
-  const linkArtigo = id => '/post.php?id=' + id;
+  const linkArtigo = id => '/post.php?id=' + id, aberta = location.pathname + location.search;
   const artigos = n => n + (n === 1 ? ' artigo' : ' artigos');
   const urlSegura = u => /^(https?:)?\/\/|^\//i.test(u || '') ? u : '';
   async function buscarJson(caminho) {
@@ -137,6 +137,8 @@
   }
   async function pagArtigo(vez, id) {
     const p = await vez(buscarJson('blog_post.php?id=' + id));
+    // O servidor responde com a nao-encontrada.html; se já serviu o Portal neste endereço, fica o aviso, para não repetir sem fim.
+    if ((p.error || !p.id) && aberta !== linkArtigo(id)) { location.replace(linkArtigo(id)); await new Promise(() => {}); }
     if (p.error || !p.id) return { titulo: 'Artigo não encontrado', html: trilha('Artigo não encontrado') + aviso('Artigo não encontrado', 'Ele pode ter sido retirado ou o endereço está incompleto.') };
     const titulo = limpo(p.title), sub = limpo(p.subtitle), img = urlSegura(p.image_url);
     const viz = (v, r, c) => v ? `<a class="${c}" href="${linkArtigo(+v.id)}" data-interno><span>${r}</span>${esc(limpo(v.title))}</a>` : '';
