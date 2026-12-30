@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Portal 1.4.1 (separado do tema)
+- Rodapé: a cruz da Ação Restauracionista em medalhão (`img/medalhao.svg`), sobre a borda.
+
 ## Portal 1.4.0 (separado do tema)
 - Página própria para artigo ou endereço não encontrado (`nao-encontrada.html`), com a cruz, busca e atalhos.
 
