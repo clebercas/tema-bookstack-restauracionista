@@ -21,6 +21,7 @@ JavaScript puros: sem etapa de build, sem Bootstrap, jQuery nem fontes externas.
 | `templates/bible-static/portal/portal.css` | Aparência; as cores estão no começo |
 | `templates/bible-static/portal/portal.js` | Rotas, listas, artigo, busca, modo claro e escuro |
 | `templates/bible-static/portal/fontes.css`, `fontes/`, `img/` | EB Garamond, capitulares Goudy e imagens |
+| `previa-whatsapp/imagem.html` | Fonte da imagem de prévia do site (`img/previa.jpg`): fotografar em 1200 × 630. Não vai para o servidor |
 | `servidor/` | Parte em PHP: APIs do Blog, `post.php`, `sitemap.php`, `rss.php` e `htaccess.txt` (o `.htaccess` da raiz) |
 | `banco/` | `migrar.php` (ensaia, grava e desfaz) e `permissoes.sql` |
 | `testar.py` | Servidor de teste, só para o computador |

@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Portal 1.6.2 (separado do tema)
+- Imagem de prévia da página inicial no WhatsApp e nas redes: medalhão, "Ação Restauracionista" e "Catolicismo Tradicional". Os artigos seguem com a própria capa.
+
 ## Portal 1.6.1 (separado do tema)
 - Títulos dentro do artigo voltam a sair em vermelho quando têm alinhamento ou outro estilo gravado. Saiu a regra que ignorava cor, fundo e fonte gravados no texto, e que apagava também a cor do título: agora isso se corrige no editor da Biblioteca.
 
