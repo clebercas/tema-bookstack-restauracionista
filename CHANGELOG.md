@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Editor do Blog 1.0.2 (separado do tema)
+- Os modelos ficam num livro próprio, "Modelos do Blog", e não aparecem mais entre os artigos. Continuam no editor. Ao atualizar, rodar `editor-blog:preparar` de novo.
+
 ## Editor do Blog 1.0.1 (separado do tema)
 - Depois de publicar, atualizar, agendar, guardar ou tirar do Blog, volta à lista de artigos.
 

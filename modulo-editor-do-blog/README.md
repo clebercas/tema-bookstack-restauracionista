@@ -6,7 +6,7 @@ na Biblioteca e publicá-los no Portal. Substitui o formulário em Adianti, que 
 ## Usar
 1. Na Biblioteca, menu **Blog**: **Escrever artigo**, ou **Trazer para o editor** num artigo existente.
 2. Escrever em Markdown ou no editor visual; a troca fica no menu ao lado de "Editando Página". Imagens: arrastar para o texto.
-   As páginas-modelo (Artigo, Tradução, Documento pontifício) ficam na barra lateral, em "Modelos".
+   As páginas-modelo (Artigo, Tradução, Documento pontifício) ficam na barra lateral, em "Modelos"; para alterá-las, abrir o livro "Modelos do Blog".
 3. Salvar. **Salvar não publica**: a faixa no alto da página diz se há alterações por enviar.
 4. **Publicar no Blog**: título, descrição, capa, temas, categoria, palavras-chave e data. Ao terminar, volta à lista.
 
@@ -30,10 +30,10 @@ A página do BookStack é o original; o Portal lê o banco do Blog, que recebe o
 | `functions.php` | ligação com o banco, rotas, menu e faixa |
 | `src/EditorBlog.php` | envio, importação, imagens e detecção de mudança por fora |
 | `src/EditorBlogTelas.php` | telas e validação |
-| `src/EditorBlogPreparar.php` | comando `editor-blog:preparar`: cria o livro "Blog", fechado, e os modelos |
+| `src/EditorBlogPreparar.php` | comando `editor-blog:preparar`: cria os livros "Blog" e "Modelos do Blog", fechados; pode ser repetido ao atualizar |
 | `views/editor-blog/` | lista, painel, faixa, menu e estilo |
 
-- **Quem pode:** quem tem permissão de alterar o livro "Blog". Para incluir um autor, dar à função dele acesso nesse livro.
+- **Quem pode:** quem tem permissão de alterar o livro "Blog". Para incluir um autor, dar à função dele acesso nesse livro e leitura em "Modelos do Blog".
 - **Imagens:** são copiadas para `app/images/posts/NÚMERO/`, com nome tirado do conteúdo; o Blog não depende da Biblioteca.
   Capa com mais de 1600 px de largura é reduzida.
 - **Banco:** `post.situacao` (`publicado`, `agendado`, `oculto`), `post.atualizado_em`, tabela `post_bookstack` (artigo ↔ página)
