@@ -264,6 +264,37 @@
     $('.limpar', form).addEventListener('click', () => { campo.value = ''; mostrar(false); campo.focus(); });
   });
 
+  /* ---------- Galeria: a imagem grande abre sobre a página ---------- */
+  let visor, fotos = [], foto = 0;
+  function verFoto(i) {
+    foto = (i + fotos.length) % fotos.length;
+    const velha = $('img', visor), img = new Image(); // imagem nova: a anterior não fica à vista enquanto esta carrega
+    img.alt = $('img', fotos[foto])?.alt || ''; img.src = fotos[foto].href; velha.replaceWith(img);
+    $('p', visor).textContent = `${foto + 1} de ${fotos.length}`;
+    if (fotos.length > 1) new Image().src = fotos[(foto + 1) % fotos.length].href;
+  }
+  function abrirFoto(a) {
+    if (!visor) {
+      visor = document.createElement('dialog'); visor.className = 'visor'; visor.setAttribute('aria-label', 'Imagem ampliada');
+      visor.innerHTML = '<img alt=""><p aria-live="polite"></p><button class="antes" aria-label="Imagem anterior">‹</button><button class="depois" aria-label="Imagem seguinte">›</button><button class="fechar" aria-label="Fechar">×</button>';
+      document.body.append(visor);
+      visor.addEventListener('click', e => {
+        if (e.target.matches('.antes')) verFoto(foto - 1); else if (e.target.matches('.depois')) verFoto(foto + 1);
+        else if (!e.target.matches('img,p')) visor.close();
+      });
+      visor.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') verFoto(foto - 1); else if (e.key === 'ArrowRight') verFoto(foto + 1); });
+      let x = null;
+      visor.addEventListener('touchstart', e => { x = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+      visor.addEventListener('touchend', e => {
+        const d = x === null || (window.visualViewport?.scale ?? 1) > 1.05 ? 0 : e.changedTouches[0].clientX - x; x = null;
+        if (Math.abs(d) > 50) verFoto(foto + (d < 0 ? 1 : -1));
+      });
+      visor.addEventListener('close', () => { document.documentElement.style.overflow = ''; fotos[foto]?.focus(); });
+    }
+    fotos = $$('a[href]', a.closest('.galeria')); verFoto(fotos.indexOf(a));
+    document.documentElement.style.overflow = 'hidden'; visor.showModal();
+  }
+
   /* ---------- Navegação ---------- */
   const ROTAS = ['home', 'get_all', 'post', 'tema', 'ano', 'categoria', 'busca'];
   function rotaAtual() {
@@ -313,6 +344,7 @@
     principal.innerHTML = p.html; principal.removeAttribute('aria-busy'); moldura(p); p.depois?.();
   }
   addEventListener('popstate', e => {
+    if (visor?.open) visor.close();
     if (location.href === desenhado && (e.state?.k ?? 0) === chave) return;
     guardar(); chave = e.state?.k ?? ++proxima;
     if (!e.state) history.replaceState({ k: chave }, '');
@@ -330,6 +362,7 @@
     // Com Ctrl, Cmd, Shift ou Alt, ou com outro botão do mouse, quem decide é o navegador: abre em nova aba ou janela.
     if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target) return;
     const h = a.getAttribute('href');
+    if (a.closest('.texto .galeria')) { e.preventDefault(); return void abrirFoto(a); }
     if (a.closest('.texto') && h[0] === '#') { // nota de rodapé ou índice do próprio artigo
       e.preventDefault(); let id = h.slice(1); try { id = decodeURIComponent(id); } catch (x) { /* endereço malformado */ }
       const alvo = id && $$('[id],a[name]', $('.texto', principal)).find(x => x.id === id || x.getAttribute('name') === id);

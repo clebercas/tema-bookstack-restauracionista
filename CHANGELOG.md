@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Portal 1.2.0 (separado do tema)
+- Galeria de imagens nos artigos (`<div class="galeria">`; o modelo está no `portal.css`): miniaturas em mosaico e imagem ampliada sobre a página, com setas, teclado e toque.
+
 ## Portal 1.1.0 (separado do tema)
 - Cartões no tamanho dos da Biblioteca: três por linha no computador, título em até 3 linhas e tema em uma só.
 - Listas de 12 em 12 artigos; a página inicial traz o destaque e mais 12.
