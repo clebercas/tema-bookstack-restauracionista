@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Portal 1.6.1 (separado do tema)
+- Títulos dentro do artigo voltam a sair em vermelho quando têm alinhamento ou outro estilo gravado. Saiu a regra que ignorava cor, fundo e fonte gravados no texto, e que apagava também a cor do título: agora isso se corrige no editor da Biblioteca.
+
 ## 1.3.4
 - Janelas (imagens, links, código, confirmação) e número da página nas listas: no modo escuro, o alto usa o azul do cabeçalho em vez do azul claro; botão de enviar imagem com borda dourada; fundo nos tons do tema.
 
