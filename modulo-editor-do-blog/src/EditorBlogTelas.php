@@ -22,21 +22,24 @@ class EditorBlogTelas extends Controller
     {
         $this->exigir();
         $busca = trim((string) $pedido->query('busca', ''));
-        $ver = in_array($pedido->query('ver'), ['agendado', 'oculto']) ? $pedido->query('ver') : '';
+        $ver = in_array($pedido->query('ver'), ['agendado', 'oculto', 'sem-traducao']) ? $pedido->query('ver') : '';
         $idioma = array_key_exists($pedido->query('idioma', ''), EditorBlog::IDIOMAS) ? $pedido->query('idioma') : '';
         $agora = EditorBlog::agora()->format('Y-m-d H:i:s');
 
         $artigos = $this->blog->banco()->table('post as p')->leftJoin('post_bookstack as b', 'b.post_id', '=', 'p.id')
+            ->leftJoin('post as t', 't.id', '=', 'p.traducao_id')->leftJoin('post_bookstack as tb', 'tb.post_id', '=', 't.id')
             ->where('p.category_id', '<>', EditorBlog::CATEGORIA_LOJA)->whereNotIn('p.id', EditorBlog::FORA)
             ->when($busca !== '', fn ($q) => $q->where('p.title', 'like', '%' . addcslashes($busca, '%_\\') . '%'))
             ->when($idioma !== '', fn ($q) => $q->where('p.idioma', $idioma))
+            ->when($ver === 'sem-traducao', fn ($q) => $q->whereNull('p.traducao_id'))
             ->when($ver === 'oculto', fn ($q) => $q->where('p.situacao', 'oculto'))
             ->when($ver === 'agendado', fn ($q) => $q->where('p.situacao', 'agendado')->where('p.post_date', '>', $agora))
             ->orderByDesc('p.post_date')->orderByDesc('p.id')
-            ->paginate(20, ['p.id', 'p.title', 'p.subtitle', 'p.post_date', 'p.image', 'p.situacao', 'p.idioma', 'b.page_id'])->withPath(url('/blog'))->withQueryString();
+            ->paginate(20, ['p.id', 'p.title', 'p.subtitle', 'p.post_date', 'p.image', 'p.situacao', 'p.idioma', 'b.page_id',
+                't.id as par_id', 't.idioma as par_idioma', 't.title as par_titulo', 't.situacao as par_situacao', 't.post_date as par_data', 'tb.page_id as par_pagina'])->withPath(url('/blog'))->withQueryString();
 
         $livro = EditorBlog::livro();
-        $existentes = Page::query()->where('book_id', $livro->id)->whereIn('id', array_filter($artigos->pluck('page_id')->all()))->get()->keyBy('id');
+        $existentes = Page::query()->where('book_id', $livro->id)->whereIn('id', array_filter([...$artigos->pluck('page_id'), ...$artigos->pluck('par_pagina')]))->get()->keyBy('id');
         $ligadas = $this->blog->banco()->table('post_bookstack')->pluck('page_id')->all();
         $emPreparo = Page::query()->where('book_id', $livro->id)->where('draft', false)->where('template', false)
             ->whereNotIn('id', $ligadas ?: [0])->orderByDesc('updated_at')->get();

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Editor do Blog 1.2.0 (separado do tema)
+- A lista de artigos mostra o idioma de cada um e, nos que têm par, "Também em espanhol" ou "Também em português", com link para a outra versão.
+- Filtro "Sem tradução", que combina com o idioma e com a procura e diz quantos artigos existem só em um idioma.
+
 ## Portal 1.7.1 (separado do tema)
 - Notas de artigos escritos no editor da Biblioteca: o clique acha a nota também quando ela começa com acento ou com um endereço.
 

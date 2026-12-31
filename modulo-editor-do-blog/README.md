@@ -15,6 +15,8 @@ na Biblioteca e publicá-los no Portal. Substitui o formulário em Adianti, que 
 | Agendar | pôr data futura (hora de Brasília); o artigo aparece sozinho na hora |
 | Deixar para depois | Guardar sem publicar |
 | Ligar duas versões | em **Tradução de**, escolher o artigo do outro idioma; basta fazer num dos dois |
+| Saber se um artigo tem as duas versões | na lista, ele traz **Também em espanhol** ou **Também em português** |
+| Ver o que falta traduzir | na lista, **Sem tradução**; combina com o idioma e com a procura |
 | Retirar | Tirar do Blog; o texto continua na Biblioteca |
 | Republicar | Publicar de novo: mantém o número e o endereço |
 
