@@ -27,5 +27,8 @@
 .eb-par{font-weight:700}
 @media(max-width:600px){.eb-linha{grid-template-columns:72px minmax(0,1fr)}.eb-linha img,.eb-linha .vazia{width:72px;height:42px}.eb-linha>:last-child{grid-column:1/-1}.eb-linha.sem-capa{grid-template-columns:minmax(0,1fr)}}
 .eb-topo{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:space-between;align-items:center;margin-bottom:1rem}.eb-topo h1{margin:0}
-.eb-filtro{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin-bottom:1rem}.eb-filtro input{flex:1 1 14rem}.eb-filtro .button{margin:0}.eb-filtro [aria-current]{font-weight:700;text-decoration:underline}
+.eb-filtro{display:grid;grid-template-columns:minmax(0,1fr) 11rem 11rem auto;gap:.8rem 1rem;align-items:end;margin-bottom:.8rem}
+.eb-filtro label{display:block;font-size:.88rem;font-weight:700;margin-bottom:.3rem}.eb-filtro input,.eb-filtro select{width:100%;max-width:100%;height:2.7rem;box-sizing:border-box;margin:0}.eb-filtro .button{height:2.7rem;margin:0}
+.eb-total{font-size:.92rem;margin:0 0 .4rem;opacity:.9}
+@media(max-width:800px){.eb-filtro{grid-template-columns:repeat(2,minmax(0,1fr))}.eb-filtro .busca{grid-column:1/-1}.eb-filtro .button{grid-column:1/-1;text-align:center}}
 </style>

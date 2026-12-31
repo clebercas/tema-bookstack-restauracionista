@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Editor do Blog 1.2.1 (separado do tema)
+- Filtros da lista em duas caixas de escolha, "Idioma" e "Mostrar", com "Todos" por padrão; todos combinam entre si. A de idiomas segue `EditorBlog::IDIOMAS`.
+- Total de artigos e "Limpar filtros" acima da lista.
+
 ## Editor do Blog 1.2.0 (separado do tema)
 - A lista de artigos mostra o idioma de cada um e, nos que têm par, "Também em espanhol" ou "Também em português", com link para a outra versão.
 - Filtro "Sem tradução", que combina com o idioma e com a procura e diz quantos artigos existem só em um idioma.

@@ -20,18 +20,29 @@
                 <h2 class="list-heading mt-xl">Já no Blog</h2>
             @endif
 
-            <form class="eb-filtro" method="get" action="{{ url('/blog') }}">
-                <input type="text" name="busca" value="{{ $busca }}" placeholder="Procurar no título" aria-label="Procurar no título">
-                @if($idioma !== '')<input type="hidden" name="idioma" value="{{ $idioma }}">@endif
-                @if($ver === 'sem-traducao')<input type="hidden" name="ver" value="{{ $ver }}">@endif
+            @php $filtrando = $busca !== '' || $ver !== '' || $idioma !== ''; @endphp
+            <form class="eb-filtro" id="eb-filtro" method="get" action="{{ url('/blog') }}">
+                <div class="busca">
+                    <label for="eb-f-busca">Título</label>
+                    <input type="text" id="eb-f-busca" name="busca" value="{{ $busca }}" placeholder="Procurar no título">
+                </div>
+                <div>
+                    <label for="eb-f-idioma">Idioma</label>
+                    <select id="eb-f-idioma" name="idioma">
+                        <option value="">Todos</option>
+                        @foreach(\EditorBlog::IDIOMAS as $sigla => $nome)<option value="{{ $sigla }}" lang="{{ $sigla }}" @selected($idioma === $sigla)>{{ $nome }}</option>@endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="eb-f-ver">Mostrar</label>
+                    <select id="eb-f-ver" name="ver">
+                        <option value="">Todos</option>
+                        @foreach(['sem-traducao' => 'Sem tradução', 'agendado' => 'Agendados', 'oculto' => 'Ocultos'] as $valor => $nome)<option value="{{ $valor }}" @selected($ver === $valor)>{{ $nome }}</option>@endforeach
+                    </select>
+                </div>
                 <button class="button outline">Procurar</button>
-                <a href="{{ url('/blog') }}" @if($ver === '' && $idioma === '') aria-current="page" @endif>Todos</a>
-                @foreach(\EditorBlog::IDIOMAS as $sigla => $nome)<a href="{{ url('/blog?idioma=' . $sigla . ($ver === 'sem-traducao' ? '&ver=sem-traducao' : '')) }}" lang="{{ $sigla }}" @if($idioma === $sigla) aria-current="page" @endif>{{ $nome }}</a>@endforeach
-                <a href="{{ url('/blog?ver=agendado') }}" @if($ver === 'agendado') aria-current="page" @endif>Agendados</a>
-                <a href="{{ url('/blog?ver=oculto') }}" @if($ver === 'oculto') aria-current="page" @endif>Ocultos</a>
-                <a href="{{ url('/blog?ver=sem-traducao' . ($idioma !== '' ? '&idioma=' . $idioma : '')) }}" @if($ver === 'sem-traducao') aria-current="page" @endif>Sem tradução</a>
             </form>
-            @if($ver === 'sem-traducao' && $artigos->total())<p>{{ $artigos->total() === 1 ? '1 artigo existe' : $artigos->total() . ' artigos existem' }} só em {{ ['pt' => 'português', 'es' => 'espanhol'][$idioma] ?? 'um idioma' }}.</p>@endif
+            <p class="eb-total">{{ $artigos->total() === 1 ? '1 artigo' : $artigos->total() . ' artigos' }}@if($filtrando) · <a href="{{ url('/blog') }}">Limpar filtros</a>@endif</p>
 
             @forelse($artigos as $a)
                 @php
@@ -68,4 +79,14 @@
             <div class="py-m">{!! $artigos->links() !!}</div>
         </main>
     </div>
+    <script nonce="{{ $cspNonce }}">
+        // Escolher na lista já filtra; campo vazio não vai para o endereço.
+        const filtro = document.getElementById('eb-filtro');
+        const filtrar = () => {
+            const q = new URLSearchParams([...new FormData(filtro)].map(([k, v]) => [k, v.trim()]).filter(([, v]) => v)).toString();
+            location.href = filtro.action + (q ? '?' + q : '');
+        };
+        filtro.addEventListener('submit', e => { e.preventDefault(); filtrar(); });
+        filtro.querySelectorAll('select').forEach(x => x.addEventListener('change', filtrar));
+    </script>
 @stop
