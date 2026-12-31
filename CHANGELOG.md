@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Livros Populares 1.2.0 (separado do tema)
+- Página de erro 404: as listas de páginas, livros e capítulos populares também seguem o público. A janela de escolher links, no editor, continua com a contagem de quem tem login.
+
 ## Livros Populares 1.1.0 (separado do tema)
 - "Estantes populares", na página Estantes, também segue o público: contam as visitas à página de cada estante, com os mesmos critérios.
 

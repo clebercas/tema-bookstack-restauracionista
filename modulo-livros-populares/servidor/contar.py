@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Conta a leitura do público nos registros do Apache e grava os livros e as estantes mais vistos.
+"""Conta a leitura do público nos registros do Apache e grava os livros, estantes, páginas e capítulos mais vistos.
 Visita = mesmo leitor (endereço + navegador) no mesmo dia. Critérios no README do módulo. Não grava endereços IP."""
 import re,gzip,glob,os,json,subprocess,tempfile,time
 from collections import defaultdict,Counter
@@ -11,7 +11,7 @@ SAIDA='/var/lib/livros-populares/lista.json'; PROPRIO='biblioteca.acaorestauraci
 BOT=re.compile(r'bot|crawl|spider|slurp|facebook|meta-|got \(|curl|wget|python|http-client|httpclient|java/|go-http|headless|phantom|turnitin|preview|whatsapp|telegram|scrap|axios|node|okhttp|feed|monitor|lighthouse|googleother|compatible;|\+http|https?://',re.I)
 ADM=re.compile(r'^/(settings|create-|shelves/[^/]+/(edit|permissions|delete|create-)|books/[^/]+/(edit|create-|draft|permissions|sort|delete|page/[^/]+/(edit|delete|move|permissions)|chapter/[^/]+/(edit|delete))|ajax/page/\d+/save-draft)')
 TIPOS={'book':'books','bookshelf':'shelves'}
-ALVO=re.compile(r'^/(books|shelves)/([^/?#]+)(?:/(?:page|chapter)/[^/?#]+)?/?(?:[?#].*)?$')
+ALVO=re.compile(r'^/(books|shelves)/([^/?#]+)(?:/(page|chapter)/([^/?#]+))?/?(?:[?#].*)?$')
 def ler(f):
     v=[];nav=set();adm=set();robo={}
     with (gzip.open if f.endswith('.gz') else open)(f,'rt',errors='replace') as h:
@@ -27,7 +27,7 @@ def ler(f):
             if st not in('200','304'): continue
             if u.split('?',1)[0].endswith(('.css','.js')): nav.add((ip,ua))
             b=ALVO.match(u) if me=='GET' else None
-            if b: v.append((d,ref,(ip,ua),(b[1],b[2]),u))
+            if b: v.append((d,ref,(ip,ua),(b[1],b[2]),u,b[3] and (b[3],b[4])))
     return v,nav,adm
 def sinal(xs):
     for x in xs:
@@ -44,6 +44,11 @@ def main():
     vivos={(t,i) for (t,_),i in slug.items()}
     for t0,i,s in sql("select sluggable_type,sluggable_id,slug from slug_history where sluggable_type in('book','bookshelf')"):
         if (TIPOS[t0],int(i)) in vivos: slug.setdefault((TIPOS[t0],s),int(i))
+    parte={(t,int(l),s):int(i) for t,i,l,s in sql("select type,id,book_id,slug from entities where type in('page','chapter') and deleted_at is null")}
+    vivas={(t,i) for (t,_,_),i in parte.items()}
+    for t0,i,l,s in sql("select sluggable_type,sluggable_id,parent_slug,slug from slug_history where sluggable_type in('page','chapter') and parent_slug is not null order by id desc"):
+        l=slug.get(('books',l))
+        if l and (t0,int(i)) in vivas: parte.setdefault((t0,l,s),int(i))
     ini=datetime.now()-timedelta(days=DIAS)
     fs=[f for f in glob.glob('/var/log/apache2/BookStack.access.log*') if os.path.getmtime(f)>=ini.timestamp()]
     V=[];nav=set();adm=set()
@@ -54,18 +59,22 @@ def main():
     for x in V:
         k=(x[0],x[2][0])
         if x[0] in ok and x[2] in nav and (x[2][0],x[0]) not in adm and porip[k]<=LIMITE_IP and x[3] in slug: vis[(x[0],x[2])].append(x)
-    R={'books':defaultdict(set),'shelves':defaultdict(set)};P=Counter()
+    R={t:defaultdict(set) for t in('books','shelves','page','chapter')};P=Counter()
     for k,xs in vis.items():
         if sinal(xs):
-            for x in xs: i=slug[x[3]];R[x[3][0]][i].add(k);P[x[3][0],i]+=1
+            for x in xs:
+                i=slug[x[3]];R[x[3][0]][i].add(k);P[x[3][0],i]+=1
+                j=x[5] and parte.get((x[5][0],i,x[5][1]))
+                if j: R[x[5][0]][j].add(k);P[x[5][0],j]+=1
     def ordem(t): return sorted(R[t],key=lambda i:(-len(R[t][i]),-P[t,i],i))[:GUARDAR]
     o=ordem('books'); e=ordem('shelves')
     if min(len(o),len(e))<MINIMO: raise SystemExit('poucas visitas contadas; lista anterior mantida')
     d={'gerado':datetime.now().isoformat(timespec='seconds'),'dias':DIAS,
        'ids':o,'visitas':{str(i):len(R['books'][i]) for i in o},
-       'estantes':e,'visitas_estantes':{str(i):len(R['shelves'][i]) for i in e}}
+       'estantes':e,'visitas_estantes':{str(i):len(R['shelves'][i]) for i in e},
+       'paginas':ordem('page'),'capitulos':ordem('chapter')}
     fd,tmp=tempfile.mkstemp(dir=os.path.dirname(SAIDA))
     with os.fdopen(fd,'w') as w: json.dump(d,w)
     os.chmod(tmp,0o644); os.replace(tmp,SAIDA)
-    print(d['gerado'],len(fs),'arquivos,',len(R['books']),'livros,',len(R['shelves']),'estantes,',round(time.time()-t),'s:',o[:4],e[:4])
+    print(d['gerado'],len(fs),'arquivos,',len(R['books']),'livros,',len(R['shelves']),'estantes,',len(R['page']),'páginas,',len(R['chapter']),'capítulos,',round(time.time()-t),'s:',o[:4],e[:4])
 if __name__=='__main__': main()

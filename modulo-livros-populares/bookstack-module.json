@@ -1,5 +1,5 @@
 {
   "name": "Livros Populares",
-  "description": "Listas de livros e estantes populares pela leitura do público, e não pelos cliques de quem tem login.",
-  "version": "1.1.0"
+  "description": "Listas de livros, estantes, páginas e capítulos populares pela leitura do público, e não pelos cliques de quem tem login.",
+  "version": "1.2.0"
 }
