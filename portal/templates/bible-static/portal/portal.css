@@ -313,7 +313,6 @@ h1.aba{color:var(--tinta);border-bottom:3px solid var(--rubrica);padding-bottom:
 .tambem span span{display:block;font-size:21px;line-height:1.3}
 .tambem i{display:block;margin-top:4px;font-style:normal;font-size:18px;line-height:1.4;color:var(--suave)}
 .tambem:hover span span{text-decoration:underline;text-underline-offset:4px}
-.traducao{margin:14px 0 0;font-size:18px}
 @media (max-width:1199px){.idiomas abbr{display:inline}.idiomas .ext{display:none}.navegacao{gap:18px}}
 @media (max-width:900px){
   .navegacao .idiomas,.separa{display:none}
@@ -329,7 +328,7 @@ h1.aba{color:var(--tinta);border-bottom:3px solid var(--rubrica);padding-bottom:
 @media print{
   :root{--tinta:#000;--pagina:#fff;--fundo:#fff;--rubrica:#8C1C22;--suave:#444;--linha:#bbb}
   html,body{background:#fff}
-  .cabecalho,.rodape,.lateral,.trilha,.faixa-idiomas,.convite-idioma,.traducao,.tambem,.acoes,.vizinhos,.frontispicio,#topo,#menu,.botao{display:none!important}
+  .cabecalho,.rodape,.lateral,.trilha,.faixa-idiomas,.convite-idioma,.tambem,.acoes,.vizinhos,.frontispicio,#topo,#menu,.botao{display:none!important}
   .colunas{display:block;width:auto;padding:0}.folha{border:0;padding:0}.folha::before{content:none}
   .texto{font-size:12pt;line-height:1.5}.ilustracao{max-height:300px}
 }

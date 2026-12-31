@@ -156,7 +156,7 @@
     const tr = p.traducao;
     return { titulo, outro: tr ? linkArtigo(+tr.id) : '', acoes: acoes(p), html: `${trilha(esc(titulo))}
       <article class="folha leitura"><header><p class="tema">${esc(p.temas || p.categoria_nome)}</p><h1 class="titulo">${esc(titulo)}</h1>${VINHETA}
-      ${sub && plano(sub) !== plano(titulo) ? `<p class="sumario">${esc(sub)}</p>` : ''}<p class="data"><time>${esc(p.data_br)}</time></p>${tr ? `<p class="traducao">${dizer('Tradução em espanhol', 'Traducción al portugués')}: <a href="${linkArtigo(+tr.id)}" lang="${OUTRO}" hreflang="${OUTRO}">${esc(limpo(tr.title))}</a></p>` : ''}<div class="acoes acoes-cel">${acoes(p)}</div></header>
+      ${sub && plano(sub) !== plano(titulo) ? `<p class="sumario">${esc(sub)}</p>` : ''}<p class="data"><time>${esc(p.data_br)}</time></p><div class="acoes acoes-cel">${acoes(p)}</div></header>
       ${img ? `<img class="ilustracao" src="${esc(img)}" alt="">` : ''}<div class="texto">${p.content || ''}</div>
       ${tr ? tambem(linkArtigo(+tr.id), limpo(tr.title), limpo(tr.subtitle), urlSegura(tr.image_url), OUTRO) : ''}
       ${p.prev || p.next ? VINHETA + `<nav class="vizinhos" aria-label="${dizer('Outros artigos', 'Otros artículos')}">${viz(p.prev, dizer('Artigo anterior', 'Artículo anterior'), 'antes')}${viz(p.next, dizer('Artigo seguinte', 'Artículo siguiente'), 'depois')}</nav>` : ''}</article>`,

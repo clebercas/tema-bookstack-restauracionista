@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Portal 1.8.1 (separado do tema)
+- Sai a linha "Tradução em espanhol" abaixo do título: o cartão no fim do artigo e o seletor de idioma no cabeçalho levam à outra versão.
+
 ## Portal 1.8.0 (separado do tema)
 - Artigos com as duas versões terminam com um cartão para a outra: capa, "Também em espanhol" (ou "También en portugués"), título e descrição no idioma dela. A linha abaixo do título continua.
 - `api/blog_post.php`: `traducao` traz também `subtitle` e `image_url`.
