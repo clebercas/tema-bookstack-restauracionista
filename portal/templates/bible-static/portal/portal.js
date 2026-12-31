@@ -496,8 +496,9 @@
     const h = a.getAttribute('href');
     if (a.closest('.texto .galeria')) { e.preventDefault(); return void abrirFoto(a); }
     if (a.closest('.texto') && h[0] === '#') { // nota de rodapé ou índice do próprio artigo
-      e.preventDefault(); let id = h.slice(1); try { id = decodeURIComponent(id); } catch (x) { /* endereço malformado */ }
-      const alvo = id && $$('[id],a[name]', $('.texto', principal)).find(x => x.id === id || x.getAttribute('name') === id);
+      e.preventDefault(); const cru = h.slice(1); let id = cru; try { id = decodeURIComponent(cru); } catch (x) { /* endereço malformado */ }
+      // O editor da Biblioteca grava ids já codificados (bkmrk-m%C3%A1s): vale o endereço como está ou decodificado.
+      const alvo = cru && $$('[id],a[name]', $('.texto', principal)).find(x => [x.id, x.getAttribute('name')].some(n => n && (n === cru || n === id)));
       if (alvo) { alvo.scrollIntoView({ block: 'center' }); $$('.alvo').forEach(x => x.classList.remove('alvo')); alvo.classList.add('alvo'); }
       return;
     }

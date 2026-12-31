@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Portal 1.7.1 (separado do tema)
+- Notas de artigos escritos no editor da Biblioteca: o clique acha a nota também quando ela começa com acento ou com um endereço.
+
 ## Portal 1.7.0 (separado do tema)
 - Blog em dois idiomas: português em `/` e espanhol em `/es/`, cada um com os próprios artigos, temas, arquivo, busca e feed (`/es/rss.xml`; o `/rss.xml` fica só com os artigos em português).
 - "Português / Español" no cabeçalho, no lugar de "Artigos", que repetia a página inicial; no celular, faixa logo abaixo dele. Leva à tradução do artigo, ao mesmo tema, ano ou busca.
