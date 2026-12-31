@@ -7,6 +7,8 @@
         $data = old('data', $post && $post->post_date ? date('Y-m-d\TH:i', strtotime($post->post_date)) : \EditorBlog::agora()->format('Y-m-d\TH:i'));
         $temasMarcados = array_map('intval', old('_token') ? (array) old('temas', []) : $marcados);
         $categoria = intval(old('categoria', $post->category_id ?? 2));
+        $idioma = old('idioma', $post->idioma ?? 'pt');
+        $traducao = intval(old('traducao', $post->traducao_id ?? 0));
         $capaAtual = $post ? $blog->urlMidia($post->image) : '';
     @endphp
     @include('editor-blog.estilo')
@@ -42,6 +44,25 @@
                             <p class="eb-ajuda"><span id="eb-conta"></span> Aparece no cartão e na prévia do WhatsApp; até 80 letras cabe inteira no cartão.</p>
                             @error('descricao')<p class="eb-erro">{{ $message }}</p>@enderror
                         </div>
+                        <div class="eb-campo" role="group" aria-labelledby="eb-r-idioma">
+                            <span class="eb-rotulo" id="eb-r-idioma">Idioma</span>
+                            <div class="eb-temas">
+                                @foreach(\EditorBlog::IDIOMAS as $sigla => $nome)
+                                    <label><input type="radio" name="idioma" value="{{ $sigla }}" @checked($sigla === $idioma)><span lang="{{ $sigla }}">{{ $nome }}</span></label>
+                                @endforeach
+                            </div>
+                            <p class="eb-ajuda" id="eb-a-idioma"></p>
+                            @error('idioma')<p class="eb-erro">{{ $message }}</p>@enderror
+                        </div>
+                        <div class="eb-campo">
+                            <label for="eb-traducao">Tradução de</label>
+                            <select id="eb-traducao" name="traducao">
+                                <option value="">Nenhum: só existe neste idioma</option>
+                                @foreach($traducoes as $t)<option value="{{ $t->id }}" data-idioma="{{ $t->idioma }}" @selected($t->id === $traducao)>{{ \Illuminate\Support\Str::limit(trim($t->title), 110) }}</option>@endforeach
+                            </select>
+                            <p class="eb-ajuda">Opcional. Liga as duas versões: cada uma passa a indicar a outra no Blog.</p>
+                            @error('traducao')<p class="eb-erro">{{ $message }}</p>@enderror
+                        </div>
                         <div class="eb-campo" role="group" aria-labelledby="eb-r-capa">
                             <span class="eb-rotulo" id="eb-r-capa">Capa</span>
                             @if($imagens)
@@ -63,6 +84,7 @@
                                     <label><input type="checkbox" name="temas[]" value="{{ $id }}" @checked(in_array($id, $temasMarcados))><span>{{ $nome }}</span></label>
                                 @endforeach
                             </div>
+                            <p class="eb-ajuda" id="eb-a-temas">Escolha pelos nomes em português; o leitor os vê em espanhol.</p>
                             @error('temas')<p class="eb-erro">{{ $message }}</p>@enderror
                         </div>
                         <div class="eb-campo">
@@ -120,6 +142,18 @@
             const o = opcoes.find(x => x.checked), f = arquivo.files[0];
             capa.src = f ? URL.createObjectURL(f) : o ? o.nextElementSibling.src : capa.dataset.atual || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
         }
+        // "Tradução de" só oferece os artigos do outro idioma.
+        const idiomas = [...document.querySelectorAll('[name=idioma]')], lista = e('traducao'), todas = [...lista.options];
+        function verIdioma() {
+            const es = idiomas.find(x => x.checked)?.value === 'es', antes = lista.value;
+            const servem = todas.filter(o => !o.value || (o.dataset.idioma === 'es') !== es);
+            lista.replaceChildren(...servem);
+            lista.value = servem.some(o => o.value === antes) ? antes : '';
+            e('a-idioma').textContent = es ? 'Aparece só na versão em espanhol do Blog.' : 'Aparece só na versão em português do Blog.';
+            e('a-temas').hidden = !es;
+        }
+        idiomas.forEach(x => x.addEventListener('change', verIdioma));
+        verIdioma();
         ['titulo', 'descricao', 'data'].forEach(c => e(c).addEventListener('input', mostrar));
         arquivo.addEventListener('change', () => { if (arquivo.files[0]) opcoes.forEach(o => { o.checked = false; }); verCapa(); });
         opcoes.forEach(o => o.addEventListener('change', () => { arquivo.value = ''; verCapa(); }));

@@ -5,6 +5,10 @@ RewriteRule ^(blog|loja|blog-novo)\.html$ / [R=301,L]
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 # Feed RSS gerado na hora
 RewriteRule ^rss\.xml$ rss.php [L]
+RewriteRule ^es/rss\.xml$ rss.php?idioma=es [L]
+# O Blog em espanhol
+RewriteRule ^es$ /es/ [R=301,L]
+RewriteRule ^es/$ es.php [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 ErrorDocument 404 /nao-encontrada.html

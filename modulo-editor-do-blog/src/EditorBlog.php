@@ -20,6 +20,8 @@ class EditorBlog
     const FUSO = 'America/Sao_Paulo';        // o post_date do Blog é a hora de Brasília
     const FORA = [3, 29];                    // páginas vazias "Home" e "Loja da Ação"
     const CATEGORIA_LOJA = 13;
+    const CATEGORIA_ESPANHOL = 14;           // sem uso: o idioma tem campo próprio
+    const IDIOMAS = ['pt' => 'Português', 'es' => 'Español'];
     const CAMPOS_MARCA = ['title', 'subtitle', 'content', 'post_date', 'tags', 'image', 'category_id'];
 
     public function __construct(
@@ -115,7 +117,28 @@ class EditorBlog
 
     public function categorias(): array
     {
-        return $this->banco()->table('category')->where('id', '<>', self::CATEGORIA_LOJA)->orderBy('name')->pluck('name', 'id')->all();
+        return $this->banco()->table('category')->whereNotIn('id', [self::CATEGORIA_LOJA, self::CATEGORIA_ESPANHOL])->orderBy('name')->pluck('name', 'id')->all();
+    }
+
+    /** Artigos que podem ser a outra versão deste: os que ainda não têm par, e o par atual. */
+    public function paraTraducao(?int $postId): array
+    {
+        return $this->banco()->table('post')->where('category_id', '<>', self::CATEGORIA_LOJA)->whereNotIn('id', [...self::FORA, $postId ?? 0])
+            ->where(fn ($q) => $q->whereNull('traducao_id')->when($postId, fn ($q) => $q->orWhere('traducao_id', $postId)))
+            ->orderBy('title')->get(['id', 'title', 'idioma'])->keyBy('id')->all();
+    }
+
+    /** Liga o artigo à sua versão no outro idioma, nos dois lados, e solta os pares antigos. */
+    protected function parear(int $id, ?int $traducao): void
+    {
+        // Mexer no par não é editar o texto: a data da última alteração do outro artigo fica como está.
+        $manter = ['atualizado_em' => $this->banco()->raw('atualizado_em')];
+        $posts = fn () => $this->banco()->table('post');
+        $posts()->whereIn('traducao_id', array_filter([$id, $traducao]))->update(['traducao_id' => null] + $manter);
+        $posts()->where('id', $id)->update(['traducao_id' => $traducao] + $manter);
+        if ($traducao) {
+            $posts()->where('id', $traducao)->update(['traducao_id' => $id] + $manter);
+        }
     }
 
     public function urlArtigo(int $id): string
@@ -164,7 +187,7 @@ class EditorBlog
     /* ---------- Biblioteca -> Blog ---------- */
 
     /**
-     * Grava a página no Blog. $dados: titulo, descricao, categoria, temas[], tags, data (DateTime), oculto (bool),
+     * Grava a página no Blog. $dados: titulo, descricao, idioma, traducao (número|null), categoria, temas[], tags, data (DateTime), oculto (bool),
      * capa (UploadedFile|null), capaPagina (caminho|null).
      */
     public function enviar(Page $pagina, array $dados): object
@@ -174,6 +197,7 @@ class EditorBlog
             $campos = [
                 'title'       => $dados['titulo'],
                 'subtitle'    => $dados['descricao'],
+                'idioma'      => $dados['idioma'],
                 'category_id' => $dados['categoria'],
                 'tags'        => $dados['tags'],
                 'post_date'   => $dados['data']->format('Y-m-d H:i:s'),
@@ -188,6 +212,7 @@ class EditorBlog
                 $campos['image'] = $this->guardar($this->imagens->getDisk('gallery')->get($dados['capaPagina']), $id, 'capa', 1600);
             }
             $this->banco()->table('post')->where('id', $id)->update($campos);
+            $this->parear($id, $dados['traducao']);
 
             $this->banco()->table('tema_post')->where('post_id', $id)->whereNotIn('tema_id', $dados['temas'] ?: [0])->delete();
             $novos = array_diff($dados['temas'], $this->temasDe($id));

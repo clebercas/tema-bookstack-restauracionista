@@ -23,15 +23,17 @@ class EditorBlogTelas extends Controller
         $this->exigir();
         $busca = trim((string) $pedido->query('busca', ''));
         $ver = in_array($pedido->query('ver'), ['agendado', 'oculto']) ? $pedido->query('ver') : '';
+        $idioma = array_key_exists($pedido->query('idioma', ''), EditorBlog::IDIOMAS) ? $pedido->query('idioma') : '';
         $agora = EditorBlog::agora()->format('Y-m-d H:i:s');
 
         $artigos = $this->blog->banco()->table('post as p')->leftJoin('post_bookstack as b', 'b.post_id', '=', 'p.id')
             ->where('p.category_id', '<>', EditorBlog::CATEGORIA_LOJA)->whereNotIn('p.id', EditorBlog::FORA)
             ->when($busca !== '', fn ($q) => $q->where('p.title', 'like', '%' . addcslashes($busca, '%_\\') . '%'))
+            ->when($idioma !== '', fn ($q) => $q->where('p.idioma', $idioma))
             ->when($ver === 'oculto', fn ($q) => $q->where('p.situacao', 'oculto'))
             ->when($ver === 'agendado', fn ($q) => $q->where('p.situacao', 'agendado')->where('p.post_date', '>', $agora))
             ->orderByDesc('p.post_date')->orderByDesc('p.id')
-            ->paginate(20, ['p.id', 'p.title', 'p.subtitle', 'p.post_date', 'p.image', 'p.situacao', 'b.page_id'])->withPath(url('/blog'))->withQueryString();
+            ->paginate(20, ['p.id', 'p.title', 'p.subtitle', 'p.post_date', 'p.image', 'p.situacao', 'p.idioma', 'b.page_id'])->withPath(url('/blog'))->withQueryString();
 
         $livro = EditorBlog::livro();
         $existentes = Page::query()->where('book_id', $livro->id)->whereIn('id', array_filter($artigos->pluck('page_id')->all()))->get()->keyBy('id');
@@ -40,7 +42,7 @@ class EditorBlogTelas extends Controller
             ->whereNotIn('id', $ligadas ?: [0])->orderByDesc('updated_at')->get();
 
         $this->setPageTitle('Blog');
-        return view('editor-blog.lista', ['blog' => $this->blog] + compact('artigos', 'existentes', 'emPreparo', 'livro', 'busca', 'ver'));
+        return view('editor-blog.lista', ['blog' => $this->blog] + compact('artigos', 'existentes', 'emPreparo', 'livro', 'busca', 'ver', 'idioma'));
     }
 
     public function painel(int $pagina)
@@ -62,6 +64,7 @@ class EditorBlogTelas extends Controller
             'temas'      => $this->blog->temas(),
             'marcados'   => $post ? $this->blog->temasDe($post->id) : [],
             'categorias' => $this->blog->categorias(),
+            'traducoes'  => $this->blog->paraTraducao($post->id ?? null),
             'imagens'    => $this->blog->imagensDaPagina($pagina),
         ]);
     }
@@ -85,9 +88,13 @@ class EditorBlogTelas extends Controller
 
         $imagens = $this->blog->imagensDaPagina($pagina);
         $oculto = $acao === 'guardar';
+        // Só vale como tradução um artigo do outro idioma que não seja par de um terceiro.
+        $traducoes = array_keys(array_filter($this->blog->paraTraducao($post->id ?? null), fn ($t) => $t->idioma !== $pedido->input('idioma')));
         $d = $this->validate($pedido, [
             'titulo'      => ['required', 'string', 'max:300'],
             'descricao'   => [$oculto ? 'nullable' : 'required', 'string', 'max:300'],
+            'idioma'      => ['required', Rule::in(array_keys(EditorBlog::IDIOMAS))],
+            'traducao'    => ['nullable', Rule::in($traducoes)],
             'categoria'   => ['required', Rule::in(array_keys($this->blog->categorias()))],
             'temas'       => [$oculto ? 'nullable' : 'required', 'array'],
             'temas.*'     => [Rule::in(array_keys($this->blog->temas()))],
@@ -97,6 +104,8 @@ class EditorBlogTelas extends Controller
             'capa_pagina' => ['nullable', Rule::in(array_keys($imagens))],
         ], [
             'descricao.required' => 'Escreva a descrição: é o texto do cartão e da prévia no WhatsApp.',
+            'idioma.*'           => 'Escolha o idioma do artigo.',
+            'traducao.*'         => 'Escolha um artigo do outro idioma que ainda não tenha tradução ligada.',
             'temas.required'     => 'Marque ao menos um tema.',
             'capa.*'             => 'A capa deve ser uma imagem JPG, PNG, GIF, WEBP ou AVIF de até 20 MB.',
             'capa_pagina.*'      => 'A imagem escolhida para a capa não está mais no texto.',
@@ -113,6 +122,8 @@ class EditorBlogTelas extends Controller
             $gravado = $this->blog->enviar($pagina, [
                 'titulo'     => trim($d['titulo']),
                 'descricao'  => trim($d['descricao'] ?? ''),
+                'idioma'     => $d['idioma'],
+                'traducao'   => intval($d['traducao'] ?? 0) ?: null,
                 'categoria'  => intval($d['categoria']),
                 'temas'      => array_values(array_unique(array_map('intval', $d['temas'] ?? []))),
                 'tags'       => trim($d['tags'] ?? '') ?: null,

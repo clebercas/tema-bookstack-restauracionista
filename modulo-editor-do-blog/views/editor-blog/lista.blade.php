@@ -9,7 +9,7 @@
                 <a class="button" href="{{ $livro->getUrl('/create-page') }}">Escrever artigo</a>
             </div>
 
-            @if($emPreparo->isNotEmpty() && $busca === '' && $ver === '' && $artigos->currentPage() === 1)
+            @if($emPreparo->isNotEmpty() && $busca === '' && $ver === '' && $idioma === '' && $artigos->currentPage() === 1)
                 <h2 class="list-heading">Em preparo</h2>
                 @foreach($emPreparo as $p)
                     <div class="eb-linha sem-capa">
@@ -22,8 +22,10 @@
 
             <form class="eb-filtro" method="get" action="{{ url('/blog') }}">
                 <input type="text" name="busca" value="{{ $busca }}" placeholder="Procurar no título" aria-label="Procurar no título">
+                @if($idioma !== '')<input type="hidden" name="idioma" value="{{ $idioma }}">@endif
                 <button class="button outline">Procurar</button>
-                <a href="{{ url('/blog') }}" @if($ver === '') aria-current="page" @endif>Todos</a>
+                <a href="{{ url('/blog') }}" @if($ver === '' && $idioma === '') aria-current="page" @endif>Todos</a>
+                @foreach(\EditorBlog::IDIOMAS as $sigla => $nome)<a href="{{ url('/blog?idioma=' . $sigla) }}" lang="{{ $sigla }}" @if($idioma === $sigla) aria-current="page" @endif>{{ $nome }}</a>@endforeach
                 <a href="{{ url('/blog?ver=agendado') }}" @if($ver === 'agendado') aria-current="page" @endif>Agendados</a>
                 <a href="{{ url('/blog?ver=oculto') }}" @if($ver === 'oculto') aria-current="page" @endif>Ocultos</a>
             </form>
@@ -38,6 +40,7 @@
                         </strong>
                         <small>
                             {{ date($situacao === 'agendado' ? 'd/m/Y H:i' : 'd/m/Y', strtotime($a->post_date)) }}
+                            @if($a->idioma !== 'pt') · {{ \EditorBlog::IDIOMAS[$a->idioma] }} @endif
                             @if($situacao !== 'publicado') · {{ $situacao === 'agendado' ? 'Agendado' : 'Oculto' }}
                             @else · <a href="{{ $blog->urlArtigo($a->id) }}" target="_blank" rel="noopener">Ver no Blog</a>@endif
                         </small>

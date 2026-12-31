@@ -11,6 +11,9 @@ def api(caminho):
         d = urllib.request.urlopen(urllib.request.Request(SITE + caminho, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()
         GUARDA[caminho] = (time.time(), d)
     return d
+def em_espanhol(p):  # como o es.php: troca os trechos do es.json, os maiores primeiro
+    t = json.load(open(PASTA + '/servidor/es.json', encoding='utf-8'))
+    return re.sub('|'.join(re.escape(k) for k in sorted(t, key=len, reverse=True)), lambda m: t[m[0]], p)
 class H(SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=PASTA, **k)
     def log_message(self, *a): pass
@@ -20,12 +23,15 @@ class H(SimpleHTTPRequestHandler):
     def do_GET(self):
         try:
             if self.path.startswith('/api/'): return self.enviar(api(self.path), 'application/json; charset=utf-8')
+            if self.path.split('?')[0].split('#')[0] == '/es/':
+                return self.enviar(em_espanhol(open(PASTA + '/index.html', encoding='utf-8').read()).encode(), 'text/html; charset=utf-8')
             if self.path.startswith('/post.php'):  # imita o post.php: troca as metatags do index.html
                 p = open(PASTA + '/index.html', encoding='utf-8').read(); m = re.search(r'id=(\d+)', self.path)
                 try: d = json.loads(api('/api/blog_post.php?id=' + m[1]))
                 except Exception: d = {}
                 p = re.sub(r'<!-- home-meta.*?/home-meta -->', '', p, flags=re.S)
                 p = re.sub(r'<title>.*?</title>', lambda _: '<title>%s</title>' % html.escape(d.get('title') or 'Artigo'), p)
+                if d.get('idioma') == 'es': p = em_espanhol(p)
                 return self.enviar(p.encode(), 'text/html; charset=utf-8')
         except urllib.error.HTTPError as e: return self.enviar(e.read(), 'application/json; charset=utf-8', e.code)
         except Exception as e: return self.enviar(json.dumps({'error': str(e)}).encode(), 'application/json', 502)

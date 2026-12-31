@@ -8,12 +8,13 @@ na Biblioteca e publicá-los no Portal. Substitui o formulário em Adianti, que 
 2. Escrever em Markdown ou no editor visual; a troca fica no menu ao lado de "Editando Página". Imagens: arrastar para o texto.
    As páginas-modelo (Artigo, Tradução, Documento pontifício) ficam na barra lateral, em "Modelos"; para alterá-las, abrir o livro "Modelos do Blog".
 3. Salvar. **Salvar não publica**: a faixa no alto da página diz se há alterações por enviar.
-4. **Publicar no Blog**: título, descrição, capa, temas, categoria, palavras-chave e data. Ao terminar, volta à lista.
+4. **Publicar no Blog**: título, descrição, idioma, capa, temas, categoria, palavras-chave e data. Ao terminar, volta à lista.
 
 | Para | Fazer |
 |---|---|
 | Agendar | pôr data futura (hora de Brasília); o artigo aparece sozinho na hora |
 | Deixar para depois | Guardar sem publicar |
+| Ligar duas versões | em **Tradução de**, escolher o artigo do outro idioma; basta fazer num dos dois |
 | Retirar | Tirar do Blog; o texto continua na Biblioteca |
 | Republicar | Publicar de novo: mantém o número e o endereço |
 
@@ -35,6 +36,8 @@ A página do BookStack é o original; o Portal lê o banco do Blog, que recebe o
 
 - **Quem pode:** quem tem permissão de alterar o livro "Blog". Para incluir um autor, dar à função dele, nas permissões desse livro, ver, criar e editar.
   Os modelos passam a aparecer para ela sozinhos; visitantes e quem não cria artigos nunca os veem.
+- **Idiomas:** `post.idioma` (`pt`, `es`) decide em que versão do Blog o artigo sai; `post.traducao_id` liga o par, nos dois lados.
+  O nome dos temas em espanhol fica em `tema.descricao_es`; tema novo sem esse nome aparece em português. A categoria "Espanhol" (14) ficou sem uso.
 - **Imagens:** são copiadas para `app/images/posts/NÚMERO/`, com nome tirado do conteúdo; o Blog não depende da Biblioteca.
   Capa com mais de 1600 px de largura é reduzida.
 - **Banco:** `post.situacao` (`publicado`, `agendado`, `oculto`), `post.atualizado_em`, tabela `post_bookstack` (artigo ↔ página)
@@ -48,7 +51,7 @@ Pedir autorização e fazer cópia do banco, do `.env` e dos arquivos do Portal 
    ```
    php migrar.php BANCO PASTA_DO_PAINEL URL_DO_PAINEL [gravar|desfazer]
    ```
-   Ele guarda o estado anterior ao lado do script, em `guardado-BANCO/`: não apagar. Depois, [`permissoes.sql`](../portal/banco/permissoes.sql).
+   Ele guarda o estado anterior ao lado do script, em `guardado-BANCO/`: não apagar. Em seguida, `php idiomas.php BANCO [gravar|desfazer]`. Depois, [`permissoes.sql`](../portal/banco/permissoes.sql).
 2. **Portal**: arquivos de [`portal/servidor/`](../portal/servidor/); `htaccess.txt` é o `.htaccess` da raiz do site.
 3. **Biblioteca**: no `.env`:
    ```
@@ -74,5 +77,5 @@ O `instalar.sh` e o ZIP das Releases são só do tema: não incluem este módulo
 
 ## Desfazer
 - Só o editor: apagar a pasta do módulo. Os artigos publicados continuam no Blog.
-- Tudo: repor primeiro os arquivos do Portal e só depois `migrar.php … desfazer`, porque o Portal depende da visão.
+- Tudo: repor primeiro os arquivos do Portal e só depois `idiomas.php BANCO desfazer` e `migrar.php … desfazer`, porque o Portal depende da visão.
   Resolver antes os artigos ocultos e agendados, que voltariam a aparecer.

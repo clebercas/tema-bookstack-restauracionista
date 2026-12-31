@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## Portal 1.7.0 (separado do tema)
+- Blog em dois idiomas: português em `/` e espanhol em `/es/`, cada um com os próprios artigos, temas, arquivo, busca e feed (`/es/rss.xml`; o `/rss.xml` fica só com os artigos em português).
+- "Português / Español" no cabeçalho, no lugar de "Artigos", que repetia a página inicial; no celular, faixa logo abaixo dele. Leva à tradução do artigo, ao mesmo tema, ano ou busca.
+- Artigos que existem nos dois idiomas indicam um ao outro (20 pares), também para os buscadores (`hreflang`).
+- Convite discreto na página inicial a quem tem o navegador em espanhol.
+- Banco: `portal/banco/idiomas.php` (`post.idioma`, `post.traducao_id`, `tema.descricao_es`). A categoria "Espanhol" fica sem uso.
+
+## Editor do Blog 1.1.0 (separado do tema)
+- Campos "Idioma" e "Tradução de"; a lista de artigos filtra por idioma. Exige `portal/banco/idiomas.php`.
+
 ## 1.3.5
 - "Catolicismo Tradicional" abaixo do nome, no cabeçalho e no rodapé. Em celulares estreitos o nome fica numa linha só.
 

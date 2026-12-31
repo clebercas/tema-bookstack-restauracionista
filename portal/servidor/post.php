@@ -19,6 +19,8 @@ $url   = $id
     ? 'https://acaorestauracionista.com.br/post.php?id=' . $id
     : 'https://acaorestauracionista.com.br/';
 
+$idioma = 'pt';
+$traducao = 0; // número do mesmo artigo no outro idioma
 $status = 200; // 404: artigo inexistente; 503: banco fora do ar
 
 if ($id) {
@@ -27,11 +29,14 @@ if ($id) {
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5,
              PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
 
-        $stmt = $db->prepare("SELECT title, subtitle, image FROM post_visivel WHERE id = :id");
+        $stmt = $db->prepare("SELECT p.title, p.subtitle, p.image, p.idioma, t.id AS traducao FROM post_visivel p
+            LEFT JOIN post_visivel t ON t.id = p.traducao_id AND t.category_id != 13 WHERE p.id = :id");
         $stmt->execute([':id' => $id]);
         $post = $stmt->fetch();
 
         if ($post) {
+            $idioma = $post['idioma'];
+            $traducao = (int)$post['traducao'];
             $title = htmlspecialchars($post['title'], ENT_QUOTES);
             if ($post['subtitle']) {
                 $desc = htmlspecialchars(mb_substr($post['subtitle'], 0, 200), ENT_QUOTES);
@@ -74,10 +79,20 @@ if ($page === false) {
     exit;
 }
 
+// Em espanhol, a moldura da página também: o portal.js segue o lang do <html>.
+if ($idioma === 'es') $page = strtr($page, json_decode((string)@file_get_contents(__DIR__ . '/es.json'), true) ?: []);
+
 // Artigo existente: endereço oficial, sem ?fbclid= e afins. Inexistente: fora dos buscadores.
 $indexar = $status === 404
     ? '<meta name="robots" content="noindex">'
     : '<link rel="canonical" href="' . $url . '">';
+
+$local = $idioma === 'es' ? 'es_ES' : 'pt_BR';
+if ($traducao) {
+    $lang = ['pt' => 'pt-BR', 'es' => 'es'];
+    $indexar .= "\n    <link rel=\"alternate\" hreflang=\"{$lang[$idioma]}\" href=\"$url\">"
+        . "\n    <link rel=\"alternate\" hreflang=\"{$lang[$idioma === 'es' ? 'pt' : 'es']}\" href=\"https://acaorestauracionista.com.br/post.php?id=$traducao\">";
+}
 
 $meta = <<<HTML
     <title>{$title}</title>
@@ -89,7 +104,7 @@ $meta = <<<HTML
     <meta property="og:image"       content="{$image}">
     <meta property="og:url"         content="{$url}">
     <meta property="og:site_name"   content="Ação Restauracionista">
-    <meta property="og:locale"      content="pt_BR">
+    <meta property="og:locale"      content="{$local}">
     <meta name="twitter:card"        content="summary_large_image">
     <meta name="twitter:title"       content="{$title}">
     <meta name="twitter:description" content="{$desc}">

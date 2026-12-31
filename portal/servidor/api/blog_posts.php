@@ -1,7 +1,7 @@
 <?php
 /**
  * blog_posts.php
- * GET ?limit=9&offset=0&tema=5&ano=2025&busca=texto&categoria=1
+ * GET ?limit=9&offset=0&idioma=es&tema=5&ano=2025&busca=texto&categoria=1   (sem idioma: todos)
  */
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
@@ -13,11 +13,16 @@ $tema_id   = (int)($_GET['tema']      ?? 0);
 $ano       = (int)($_GET['ano']       ?? 0);
 $cat_id    = (int)($_GET['categoria'] ?? 0);
 $busca     = trim($_GET['busca']      ?? '');
+$idioma    = in_array($_GET['idioma'] ?? '', ['pt', 'es'], true) ? $_GET['idioma'] : '';
 
 try {
     $where  = ['p.category_id != 13', 'p.id NOT IN (3, 29)']; // Fora da listagem: categoria Loja e as páginas vazias Home (3) e Loja da Ação (29)
     $params = [];
 
+    if ($idioma) {
+        $where[] = 'p.idioma = :idioma';
+        $params[':idioma'] = $idioma;
+    }
     if ($tema_id) {
         $where[]  = 'p.id IN (SELECT post_id FROM tema_post WHERE tema_id = :tema_id)';
         $params[':tema_id'] = $tema_id;
@@ -57,8 +62,9 @@ try {
             p.image,
             p.tags,
             p.category_id,
+            p.idioma,
             c.name AS categoria_nome,
-            GROUP_CONCAT(t.descricao ORDER BY t.descricao SEPARATOR ', ') AS temas
+            GROUP_CONCAT(IF(p.idioma = 'es', COALESCE(t.descricao_es, t.descricao), t.descricao) ORDER BY t.descricao SEPARATOR ', ') AS temas
         FROM post_visivel p
         LEFT JOIN category c ON c.id = p.category_id
         LEFT JOIN tema_post tp ON tp.post_id = p.id

@@ -9,6 +9,8 @@ JavaScript puros: sem etapa de build, sem Bootstrap, jQuery nem fontes externas.
 - `api/`, `post.php`, `sitemap.php`, `rss.php`, `.htaccess` e o banco têm fonte em `servidor/` e `banco/`. Só os altere se a tarefa pedir, com autorização e cópia de segurança; mude aqui e no servidor juntos.
 - Consulta pública lê a visão `post_visivel`, **nunca** a tabela `post`: ela tem artigos ocultos e agendados.
 - `api/db_connect_blog.php` tem senha: só existe no servidor. Aqui fica o `.exemplo.php`.
+- **Dois idiomas.** Português em `/`, espanhol em `/es/`; o `lang` do `<html>` decide, e o servidor o põe. Texto novo no `portal.js` vai em `dizer('português', 'español')`;
+  texto novo ou alterado no `index.html` precisa do trecho correspondente em `servidor/es.json`, que troca trechos exatos.
 - Não altere as páginas antigas (`biblia.html`, `summa.html` etc.).
 - Não apague `blog.css`, `blog.js` nem `style.css`: servem para desfazer, e o `style.css` é usado pelas páginas antigas.
 - Não copie `testar.py` nem este arquivo para o servidor.
@@ -22,8 +24,8 @@ JavaScript puros: sem etapa de build, sem Bootstrap, jQuery nem fontes externas.
 | `templates/bible-static/portal/portal.js` | Rotas, listas, artigo, busca, modo claro e escuro |
 | `templates/bible-static/portal/fontes.css`, `fontes/`, `img/` | EB Garamond, capitulares Goudy e imagens |
 | `previa-whatsapp/imagem.html` | Fonte da imagem de prévia do site (`img/previa.jpg`): fotografar em 1200 × 630. Não vai para o servidor |
-| `servidor/` | Parte em PHP: APIs do Blog, `post.php`, `sitemap.php`, `rss.php` e `htaccess.txt` (o `.htaccess` da raiz) |
-| `banco/` | `migrar.php` (ensaia, grava e desfaz) e `permissoes.sql` |
+| `servidor/` | Parte em PHP: APIs do Blog, `post.php`, `es.php` e `es.json` (o Blog em espanhol), `sitemap.php`, `rss.php` e `htaccess.txt` (o `.htaccess` da raiz) |
+| `banco/` | `migrar.php` e, depois dele, `idiomas.php` (ensaiam, gravam e desfazem) e `permissoes.sql` |
 | `testar.py` | Servidor de teste, só para o computador |
 
 Vão para o servidor **o `index.html`, o `nao-encontrada.html` e a pasta `templates/bible-static/portal/`**, nos mesmos caminhos. A pasta é nova e não substitui nada.
@@ -85,7 +87,8 @@ Na primeira instalação basta a primeira linha: a pasta `portal/` pode ficar, p
   Não troque por `onclick` nem cancele cliques com tecla auxiliar.
 - **Modo escuro é o padrão.** A escolha do visitante fica em `localStorage.blog_theme` e só é gravada quando ele clica no ícone.
 - **O bloco entre `<!-- home-meta` e `/home-meta -->`**, o `<title>` e a `description` do `index.html`: o `post.php` depende deles.
-- **Endereços antigos:** `/#post?id=N`, `/#tema?id=N`, `/#ano?ano=N`, `/#categoria?id=N`, `/#busca?q=…` e `/#get_all`.
+- **Endereços antigos:** `/#post?id=N`, `/#tema?id=N`, `/#ano?ano=N`, `/#categoria?id=N`, `/#busca?q=…` e `/#get_all`. Os de listas existem também depois de `/es/`.
+- **Trocar de idioma carrega outra página**: os links de idioma e de tradução não levam `data-interno`.
 - `/api` e `/templates` são caminhos absolutos: o Portal supõe estar na raiz do domínio.
 
 Os artigos são escritos na Biblioteca: ver [modulo-editor-do-blog](../modulo-editor-do-blog/README.md).
@@ -93,9 +96,11 @@ Os artigos são escritos na Biblioteca: ver [modulo-editor-do-blog](../modulo-ed
 ### API usada (somente leitura)
 | Endereço | Devolve |
 |---|---|
-| `/api/blog_meta.php` | temas, anos e categorias, com totais |
-| `/api/blog_posts.php?limit=&offset=` com `tema`, `ano`, `categoria` ou `busca` | artigos e `total`; no máximo 50 por vez |
-| `/api/blog_post.php?id=N` | o artigo, com `prev` e `next`; 404 se não existir |
+| `/api/blog_meta.php?idioma=pt` ou `es` | temas (já no idioma), anos e categorias, com totais, e os totais do outro idioma |
+| `/api/blog_posts.php?limit=&offset=` com `idioma`, `tema`, `ano`, `categoria` ou `busca` | artigos e `total`; no máximo 50 por vez |
+| `/api/blog_post.php?id=N` | o artigo, com `idioma`, `traducao`, `prev` e `next` (do mesmo idioma); 404 se não existir |
+
+Sem `idioma`, `blog_meta.php` e `blog_posts.php` respondem com todos os artigos, como antes.
 
 A `busca` procura a frase exata no texto inteiro e ordena por data. Por isso o `portal.js` guarda uma lista de títulos (por 1 hora, na
 aba): dela saem as sugestões e o grupo «No título».

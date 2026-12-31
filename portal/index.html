@@ -9,6 +9,8 @@
     <meta name="description" content="Artigos e reflexões sobre o Catolicismo Tradicional">
     <!-- home-meta: post.php remove este bloco nos artigos -->
     <link rel="canonical" href="https://acaorestauracionista.com.br/">
+    <link rel="alternate" hreflang="pt-BR" href="https://acaorestauracionista.com.br/">
+    <link rel="alternate" hreflang="es" href="https://acaorestauracionista.com.br/es/">
     <meta property="og:type"         content="website">
     <meta property="og:url"          content="https://acaorestauracionista.com.br/">
     <meta property="og:site_name"    content="Ação Restauracionista">
@@ -27,8 +29,8 @@
     <script>try{if(localStorage.getItem('blog_theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
     <link rel="preload" href="/templates/bible-static/portal/fontes/garamond.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/templates/bible-static/portal/fontes.css?v=1">
-    <link rel="stylesheet" href="/templates/bible-static/portal/portal.css?v=9">
-    <script src="/templates/bible-static/portal/portal.js?v=6" defer></script>
+    <link rel="stylesheet" href="/templates/bible-static/portal/portal.css?v=10">
+    <script src="/templates/bible-static/portal/portal.js?v=7" defer></script>
 </head>
 <body>
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
@@ -42,12 +44,20 @@
             <div class="sugestoes" role="listbox" aria-label="Sugestões" hidden></div>
         </form>
     <nav class="navegacao" aria-label="Principal">
-        <a class="so-largo" href="/" data-interno>Artigos</a>
+        <div class="idiomas" role="group" aria-label="Idioma">
+            <a href="/" lang="pt-BR" hreflang="pt-BR" data-idioma="pt" aria-current="true"><span class="ext">Português</span><abbr title="Português">PT</abbr></a><i aria-hidden="true"></i><a href="/es/" lang="es" hreflang="es" data-idioma="es"><span class="ext">Español</span><abbr title="Español">ES</abbr></a>
+        </div>
+        <span class="separa" aria-hidden="true"></span>
         <a href="https://biblioteca.acaorestauracionista.com.br">Biblioteca</a>
         <button type="button" class="modo" aria-label="Modo claro"><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M11.1.8h1.8v3.7h-1.8z" transform="rotate(0 12 12)"/><path d="M11.1.8h1.8v3.7h-1.8z" transform="rotate(45 12 12)"/><path d="M11.1.8h1.8v3.7h-1.8z" transform="rotate(90 12 12)"/><path d="M11.1.8h1.8v3.7h-1.8z" transform="rotate(135 12 12)"/><path d="M11.1.8h1.8v3.7h-1.8z" transform="rotate(180 12 12)"/><path d="M11.1.8h1.8v3.7h-1.8z" transform="rotate(225 12 12)"/><path d="M11.1.8h1.8v3.7h-1.8z" transform="rotate(270 12 12)"/><path d="M11.1.8h1.8v3.7h-1.8z" transform="rotate(315 12 12)"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>
         <button type="button" id="botao-menu" aria-expanded="false" aria-controls="menu">Menu</button>
     </nav>
 </header>
+<div class="idiomas faixa-idiomas" role="group" aria-label="Idioma">
+    <a href="/" lang="pt-BR" hreflang="pt-BR" data-idioma="pt" aria-current="true">Português</a><i aria-hidden="true"></i><a href="/es/" lang="es" hreflang="es" data-idioma="es">Español</a>
+</div>
+<!-- Só para quem tem o navegador em espanhol; o portal.js decide -->
+<div class="convite-idioma" lang="es" hidden><span>¿Prefiere leer en español?</span><a href="/es/" hreflang="es">Ver los artículos en español</a><button type="button">No, gracias</button></div>
 
 <!-- Menu do celular -->
 <div id="menu" hidden>
