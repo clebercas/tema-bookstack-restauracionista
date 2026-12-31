@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## Portal 1.10.0 (separado do tema)
+- Cartão "Ano Cristão" abaixo da Bíblia, nos dois idiomas: a capa do mês, o dia e o título do texto de hoje, com link para ele na Biblioteca.
+- Se o texto do dia faltar, o cartão traz o Salmo 117, 24 e leva às leituras do mês ou à estante.
+- `api/ano_cristao.php`, novo: lê a página pública do livro do mês e guarda cópia por 1 hora em `api/cache/`.
+
 ## Portal 1.9.1 (separado do tema)
 - "Últimos vídeos" no celular: os quatro à vista, um grande e três em lista, no lugar da faixa de deslizar, que escondia os demais.
 

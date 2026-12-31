@@ -92,6 +92,10 @@ mark{background:none;color:var(--rubrica)}
 .convite img{display:block;width:100%;height:auto;border:1px solid var(--ouro)}
 .convite p{margin:10px 0 6px;line-height:1.4}
 .convite a{text-decoration:none}.convite a:hover span{text-decoration:underline}
+.ano-cristao time{display:block;font-size:16px;font-style:italic;color:var(--suave)}
+.ano-cristao p a{color:var(--tinta);font-size:19px;line-height:1.3}
+.ano-cristao q{display:block;margin-top:4px;color:var(--rubrica);font-size:20px;font-style:italic;line-height:1.3;quotes:"«" "»";text-wrap:pretty}
+.ano-cristao cite{display:block;margin:2px 0 10px;font-variant-caps:small-caps;font-style:normal;letter-spacing:.03em;color:var(--suave)}
 #ver-temas{display:none}
 .acoes a,.acoes button{display:block;width:100%;padding:6px 0;border:0;background:none;color:var(--rubrica);font-size:17px;text-align:start;text-decoration:none}
 .acoes a:hover,.acoes button:hover{text-decoration:underline}

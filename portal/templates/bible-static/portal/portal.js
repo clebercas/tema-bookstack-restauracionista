@@ -117,6 +117,25 @@
   const TAMBEM = dizer('Também em espanhol', 'También en portugués');
   const tambem = (href, nome, resto, img, lingua) => `${VINHETA}<a class="tambem" href="${esc(href)}" hreflang="${OUTRO}">${img ? `<img src="${esc(img)}" alt="" width="440" height="250" loading="lazy">` : ''}<span><small>${TAMBEM}</small><span lang="${OUTRO}">${esc(nome)}</span>${lingua ? `<i lang="${lingua}">${esc(resto)}</i>` : esc(resto)}</span></a>`;
 
+  /* ---------- Ano Cristão: o texto de hoje, abaixo da Bíblia ---------- */
+  const MESES = ES ? ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+    : ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const CAPA_ANO = '/templates/bible-static/portal/img/ano-cristao.jpg'; // a da estante, para quando a do mês faltar
+  buscarJson('ano_cristao.php').catch(() => ({})).then(d => {
+    const achou = !!d.url, mes = MESES[d.mes - 1], u = esc(urlSegura(d.url || d.livro) || BIBLIOTECA + '/shelves/ano-cristao');
+    // Se o texto de hoje faltar (página excluída, Biblioteca fora do ar), o cartão traz um versículo e leva às outras leituras.
+    const miolo = achou ? `<a href="${u}" lang="pt-BR"><span>${esc(limpo(d.titulo))}</span></a>`
+      : `<q>${dizer('Este é o dia que fez o Senhor: regozijemo-nos e alegremo-nos nele.', 'Este es el día que hizo el Señor: regocijémonos y alegrémonos en él.')}</q><cite>Salmo 117, 24</cite>
+      ${dizer('A leitura de hoje não está disponível no momento, mas as outras esperam por você.', 'La lectura de hoy no está disponible en este momento, pero las demás le esperan.')}`;
+    const convida = achou ? dizer('Ler o texto de hoje', 'Leer el texto de hoy (en portugués)')
+      : d.livro ? dizer('Ver as leituras de ', 'Ver las lecturas de ') + mes : dizer('Abrir o Ano Cristão', 'Abrir el Año Cristiano');
+    $('.direita .convite').insertAdjacentHTML('afterend', `<div class="convite ano-cristao"><h2 class="versalete">${dizer('Ano Cristão', 'Año Cristiano')}</h2>
+      <a href="${u}" tabindex="-1" aria-hidden="true"><img src="${esc(urlSegura(d.capa) || CAPA_ANO)}" alt="" width="440" height="250" loading="lazy"></a>
+      <p>${mes ? `<time>${+d.dia} de ${mes}</time>` : ''}${miolo}</p>
+      <a href="${u}"><span>${convida}</span></a></div>`);
+    $('.ano-cristao img').addEventListener('error', e => { e.target.src = CAPA_ANO; }, { once: true });
+  });
+
   /* ---------- Últimos vídeos do canal ---------- */
   // Faixa entre as colunas e o rodapé, só na página inicial (o CSS a esconde nas outras).
   // Cada vídeo abre no YouTube, em nova aba. Sem vídeos, a faixa não aparece.

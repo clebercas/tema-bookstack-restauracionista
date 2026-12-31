@@ -99,6 +99,7 @@ Os artigos são escritos na Biblioteca: ver [modulo-editor-do-blog](../modulo-ed
 | `/api/blog_meta.php?idioma=pt` ou `es` | temas (já no idioma), anos e categorias, com totais, e os totais do outro idioma |
 | `/api/blog_posts.php?limit=&offset=` com `idioma`, `tema`, `ano`, `categoria` ou `busca` | artigos e `total`; no máximo 50 por vez |
 | `/api/blog_videos.php` | os 4 vídeos mais recentes do canal, sem os Shorts, para a faixa da página inicial. Cópia de 1 hora em `api/cache/`, que só existe no servidor e pertence ao `www-data`; para atualizar já, apague `api/cache/videos.json` |
+| `/api/ano_cristao.php` | o texto de hoje do Ano Cristão (horário de Brasília). Depende, na Biblioteca, dos endereços dos 12 livros (`/books/janeiro`…) e dos títulos "Dia N — …". Sem o texto, vêm só `dia` e `mes` (e `livro`, se o mês foi lido), e o cartão mostra uma mensagem. Mesma pasta de cópias; 29/02 repete o dia 28 enquanto não houver "Dia 29" |
 | `/api/blog_post.php?id=N` | o artigo, com `idioma`, `traducao`, `prev` e `next` (do mesmo idioma); 404 se não existir |
 
 Sem `idioma`, `blog_meta.php` e `blog_posts.php` respondem com todos os artigos, como antes.
