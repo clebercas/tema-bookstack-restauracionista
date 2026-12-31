@@ -179,6 +179,13 @@ h1.aba{color:var(--tinta);border-bottom:3px solid var(--rubrica);padding-bottom:
 .texto figcaption{margin-top:8px;font-size:18px;line-height:1.4;font-style:italic;color:var(--suave)}
 .texto :is(iframe,video){display:block;max-width:100%;margin:22px auto}
 .texto iframe[src*="youtu"]{width:100%;max-width:640px;height:auto;aspect-ratio:16/9;border:0}
+.texto .video-artigo{max-width:640px;margin:26px auto}
+.texto .video-artigo .video{color:var(--rubrica);hyphens:none}
+.texto .video-artigo .capa{background:var(--azul)}
+.texto .video-artigo .capa img{width:100%;max-width:none;height:100%!important;margin:0}
+.texto .video-artigo .tocar{width:68px;height:68px}
+.texto .video-artigo .legenda-video{font-size:19px;line-height:26px;text-align:center}
+.texto .video-artigo p{margin:0;padding:18px 22px;border-block:1px solid var(--linha);color:var(--suave);font-style:italic;text-align:center;hyphens:none}
 .texto p.subtitulo{clear:both;margin:1.4em 0 .6em;color:var(--rubrica);font-size:24px!important;line-height:1.25!important;text-align:start;hyphens:none;text-wrap:balance}
 .texto p.subtitulo :is(strong,b){font-weight:400}
 .texto hr{width:40%;height:1px;margin:28px auto;border:0;background:var(--ouro)}
@@ -367,6 +374,17 @@ h1.aba{color:var(--tinta);border-bottom:3px solid var(--rubrica);padding-bottom:
 .videos:has(~.videos:not([hidden])){padding-bottom:38px}
 .video[data-lido] .capa img{object-position:center top}
 .lidos small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:4px;font-size:17px;line-height:22px;font-style:italic;color:var(--suave)}
+
+/* ---------- Privacidade ---------- */
+.pagina-privacidade .colunas{display:block;width:min(100% - 48px,900px);padding:44px 0 64px}
+.pagina-privacidade .cabecalho{grid-template-columns:1fr auto}
+.pagina-privacidade .navegacao .modo{display:grid}
+.pagina-privacidade .texto p,.pagina-privacidade .texto li{text-align:start}
+.pagina-privacidade .texto h2{font-size:28px}
+.pagina-privacidade dl{margin:0 0 16px}
+.pagina-privacidade dt{margin-top:14px;color:var(--rubrica)}
+.pagina-privacidade dd{margin:0;padding-bottom:12px;border-bottom:1px solid var(--linha)}
+@media (max-width:640px){.pagina-privacidade .colunas{width:100%;padding:26px 22px 44px}}
 
 @media print{
   :root{--tinta:#000;--pagina:#fff;--fundo:#fff;--rubrica:#8C1C22;--suave:#444;--linha:#bbb}

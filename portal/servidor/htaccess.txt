@@ -9,6 +9,9 @@ RewriteRule ^es/rss\.xml$ rss.php?idioma=es [L]
 # O Blog em espanhol
 RewriteRule ^es$ /es/ [R=301,L]
 RewriteRule ^es/$ es.php [L]
+# Privacidade, nos dois idiomas
+RewriteRule ^privacidade/?$ privacidade.html [L]
+RewriteRule ^es/privacidad/?$ privacidad.html [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 ErrorDocument 404 /nao-encontrada.html

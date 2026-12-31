@@ -20,6 +20,7 @@ JavaScript puros: sem etapa de build, sem Bootstrap, jQuery nem fontes externas.
 |---|---|
 | `index.html` | A página. Serve o início, as listas, a busca e, por meio do `post.php`, todos os artigos |
 | `nao-encontrada.html` | Página de erro 404, completa em si mesma. O `.htaccess` a usa nos endereços inexistentes (`ErrorDocument 404 /nao-encontrada.html`) e o `post.php`, nos artigos inexistentes |
+| `privacidade.html`, `privacidad.html` | Página de Privacidade, em `/privacidade` e `/es/privacidad`. Se o site passar a guardar outro dado ou a usar outro serviço externo, atualize as duas |
 | `templates/bible-static/portal/portal.css` | Aparência; as cores estão no começo |
 | `templates/bible-static/portal/portal.js` | Rotas, listas, artigo, busca, modo claro e escuro |
 | `templates/bible-static/portal/fontes.css`, `fontes/`, `img/` | EB Garamond, capitulares Goudy e imagens |
@@ -28,7 +29,7 @@ JavaScript puros: sem etapa de build, sem Bootstrap, jQuery nem fontes externas.
 | `banco/` | `migrar.php` e, depois dele, `idiomas.php` (ensaiam, gravam e desfazem) e `permissoes.sql` |
 | `testar.py` | Servidor de teste, só para o computador |
 
-Vão para o servidor **o `index.html`, o `nao-encontrada.html` e a pasta `templates/bible-static/portal/`**, nos mesmos caminhos. A pasta é nova e não substitui nada.
+Vão para o servidor **o `index.html`, o `nao-encontrada.html`, as duas páginas de Privacidade e a pasta `templates/bible-static/portal/`**, nos mesmos caminhos. A pasta é nova e não substitui nada.
 
 ## 1. Examinar (não altera nada)
 No servidor, ache a pasta do site: a que tem `index.html`, `post.php` e `api/`.
@@ -117,6 +118,10 @@ aba): dela saem as sugestões e o grupo «No título».
 - `FORA`: artigos que não entram na faixa, por escolha editorial. Cada idioma só tem faixa com 4 artigos de 3 leituras ou mais (`MINIMO`, `LEITURAS`).
 - Instalar, como root: `install -d -m 755 /usr/local/lib/artigos-lidos /var/lib/artigos-lidos`; `install -m 755 servidor/contagem/contar_artigos.py /usr/local/lib/artigos-lidos/`;
   rodar uma vez; `install -m 644 servidor/contagem/artigos-lidos.cron /etc/cron.d/artigos-lidos`. Conferir em `/var/lib/artigos-lidos/ultima-execucao.log`.
+
+### Vídeos do YouTube dentro dos artigos
+O `portal.js` (`semPlayer`) troca o player pela capa, com link para o YouTube; o texto no banco não muda. Vídeo novo: guardar a capa em `img/videos/ID.jpg` (sem ela, fica o fundo azul com o botão).
+Vídeo apagado do YouTube: pôr o ID em `SAIRAM`.
 
 ### Problemas conhecidos
 - Em alguns artigos (278 e 306, por exemplo) as notas não têm destino no texto, e o clique nelas não faz nada.

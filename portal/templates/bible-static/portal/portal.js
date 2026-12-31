@@ -226,6 +226,22 @@
       <a href="https://t.me/share/url?url=${esc(encodeURIComponent(u))}&amp;text=${esc(encodeURIComponent(t))}" target="_blank" rel="noopener">${nomes.tg}</a>
       <button data-copiar="${esc(u)}">${nomes.copiar}</button><button data-imprimir>${nomes.imprimir}</button>`;
   }
+  // Player do YouTube guardado no texto: vira a capa do vídeo, que abre o YouTube em nova aba. Nada vem do Google antes do clique.
+  // Tem de ser antes de o texto entrar na página: dentro do <template> o player não carrega.
+  const CAPAS_VIDEO = '/templates/bible-static/portal/img/videos/', SAIRAM = ['NZ9Ssvs5cgY']; // SAIRAM: vídeos apagados do YouTube
+  function semPlayer(html) {
+    if (!/<iframe/i.test(html)) return html;
+    const t = document.createElement('template'); t.innerHTML = html;
+    $$('iframe', t.content).forEach(f => {
+      const v = /^(?:https?:)?\/\/(?:www\.)?youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})(?![\w-])/i.exec(f.getAttribute('src') || '')?.[1];
+      if (!v) return;
+      const g = document.createElement('figure'); g.className = 'video-artigo';
+      g.innerHTML = SAIRAM.includes(v) ? `<p>${dizer('O vídeo que estava aqui foi retirado do YouTube.', 'El video que estaba aquí fue retirado de YouTube.')}</p>`
+        : `<a class="video" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener"><span class="capa"><img src="${CAPAS_VIDEO}${v}.jpg" alt="" width="640" height="360">${TOCAR}</span><span class="legenda-video">${dizer('Assistir no YouTube', 'Ver en YouTube')}</span></a>`;
+      f.replaceWith(g);
+    });
+    return t.innerHTML;
+  }
   async function pagArtigo(vez, id) {
     const p = await vez(buscarJson('blog_post.php?id=' + id + daFaixa(id)));
     // O servidor responde com a nao-encontrada.html; se já serviu o Portal neste endereço, fica o aviso, para não repetir sem fim.
@@ -239,7 +255,7 @@
     return { titulo, outro: tr ? linkArtigo(+tr.id) : '', acoes: acoes(p), html: `${trilha(esc(titulo))}
       <article class="folha leitura"><header><p class="tema">${esc(p.temas || p.categoria_nome)}</p><h1 class="titulo">${esc(titulo)}</h1>${VINHETA}
       ${sub && plano(sub) !== plano(titulo) ? `<p class="sumario">${esc(sub)}</p>` : ''}<p class="data"><time>${esc(p.data_br)}</time></p><div class="acoes acoes-cel">${acoes(p)}</div></header>
-      ${img ? `<img class="ilustracao" src="${esc(img)}" alt="">` : ''}<div class="texto">${p.content || ''}</div>
+      ${img ? `<img class="ilustracao" src="${esc(img)}" alt="">` : ''}<div class="texto">${semPlayer(p.content || '')}</div>
       ${tr ? tambem(linkArtigo(+tr.id), limpo(tr.title), limpo(tr.subtitle), urlSegura(tr.image_url), OUTRO) : ''}
       ${p.prev || p.next ? VINHETA + `<nav class="vizinhos" aria-label="${dizer('Outros artigos', 'Otros artículos')}">${viz(p.prev, dizer('Artigo anterior', 'Artículo anterior'), 'antes')}${viz(p.next, dizer('Artigo seguinte', 'Artículo siguiente'), 'depois')}</nav>` : ''}</article>`,
       depois: () => arrumarTexto($('.texto', principal), titulo) };
