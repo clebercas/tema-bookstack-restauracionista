@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Livros Populares 1.0.0 (separado do tema)
+- `modulo-livros-populares/`: a lista "Livros populares" passa a seguir a leitura do público, contada uma vez por dia nos registros do Apache, sem robôs. A contagem do BookStack só inclui quem tem login.
+
 ## Portal 1.10.0 (separado do tema)
 - Cartão "Ano Cristão" abaixo da Bíblia, nos dois idiomas: a capa do mês, o dia e o título do texto de hoje, com link para ele na Biblioteca.
 - Se o texto do dia faltar, o cartão traz o Salmo 117, 24 e leva às leituras do mês ou à estante.
