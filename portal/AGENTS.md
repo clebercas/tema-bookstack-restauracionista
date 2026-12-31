@@ -100,6 +100,7 @@ Os artigos são escritos na Biblioteca: ver [modulo-editor-do-blog](../modulo-ed
 | `/api/blog_posts.php?limit=&offset=` com `idioma`, `tema`, `ano`, `categoria` ou `busca` | artigos e `total`; no máximo 50 por vez |
 | `/api/blog_videos.php` | os 4 vídeos mais recentes do canal, sem os Shorts, para a faixa da página inicial. Cópia de 1 hora em `api/cache/`, que só existe no servidor e pertence ao `www-data`; para atualizar já, apague `api/cache/videos.json` |
 | `/api/livros_lidos.php` | os 4 livros mais lidos, para a faixa da página inicial. Depende, na Biblioteca, da lista "Livros populares" da página `/books` ([modulo-livros-populares](../modulo-livros-populares/README.md)). Cópia de 1 hora na mesma pasta. Os links da faixa levam `noreferrer`, para que os cliques do Portal não contem sozinhos como leitura: não retirar |
+| `/api/artigos_lidos.php?idioma=pt` ou `es` | os 4 artigos mais lidos, para a primeira faixa da página inicial. Lê `/var/lib/artigos-lidos/lista.json`; ver "Artigos mais lidos" |
 | `/api/ano_cristao.php` | o texto de hoje do Ano Cristão (horário de Brasília). Depende, na Biblioteca, dos endereços dos 12 livros (`/books/janeiro`…) e dos títulos "Dia N — …". Sem o texto, vêm só `dia` e `mes` (e `livro`, se o mês foi lido), e o cartão mostra uma mensagem. Mesma pasta de cópias; 29/02 repete o dia 28 enquanto não houver "Dia 29" |
 | `/api/blog_post.php?id=N` | o artigo, com `idioma`, `traducao`, `prev` e `next` (do mesmo idioma); 404 se não existir |
 
@@ -107,6 +108,15 @@ Sem `idioma`, `blog_meta.php` e `blog_posts.php` respondem com todos os artigos,
 
 A `busca` procura a frase exata no texto inteiro e ordena por data. Por isso o `portal.js` guarda uma lista de títulos (por 1 hora, na
 aba): dela saem as sugestões e o grupo «No título».
+
+### Artigos mais lidos
+`servidor/contagem/contar_artigos.py` lê os registros do Apache uma vez por dia (3h40) e grava a lista: só números de artigos e totais, nunca endereços IP.
+- **Leitura:** mesmo endereço e navegador, mesmo artigo, mesmo dia, nos últimos 75 dias, pelo pedido a `blog_post.php`. Ficam de fora robôs, Linux de mesa,
+  quem não carregou CSS nem JavaScript, quem edita a Biblioteca e quem passa de 30 artigos por dia. É uma estimativa, para menos.
+- **Cliques na própria faixa** vão com `&de=lidos` e não contam: não retirar, senão os mesmos artigos não sairiam mais dela.
+- `FORA`: artigos que não entram na faixa, por escolha editorial. Cada idioma só tem faixa com 4 artigos de 3 leituras ou mais (`MINIMO`, `LEITURAS`).
+- Instalar, como root: `install -d -m 755 /usr/local/lib/artigos-lidos /var/lib/artigos-lidos`; `install -m 755 servidor/contagem/contar_artigos.py /usr/local/lib/artigos-lidos/`;
+  rodar uma vez; `install -m 644 servidor/contagem/artigos-lidos.cron /etc/cron.d/artigos-lidos`. Conferir em `/var/lib/artigos-lidos/ultima-execucao.log`.
 
 ### Problemas conhecidos
 - Em alguns artigos (278 e 306, por exemplo) as notas não têm destino no texto, e o clique nelas não faz nada.

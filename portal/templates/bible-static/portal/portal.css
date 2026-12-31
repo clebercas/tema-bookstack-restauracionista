@@ -362,8 +362,10 @@ h1.aba{color:var(--tinta);border-bottom:3px solid var(--rubrica);padding-bottom:
   .videos li:first-child strong{-webkit-line-clamp:5}
 }
 
-/* ---------- Livros mais lidos na Biblioteca: mesmo desenho, abaixo dos vídeos ---------- */
-.videos:has(+.lidos:not([hidden])){padding-bottom:38px}
+/* ---------- Mais lidos, artigos e livros: mesmo desenho dos vídeos ---------- */
+/* Só a última faixa à vista deixa espaço para o medalhão do rodapé. */
+.videos:has(~.videos:not([hidden])){padding-bottom:38px}
+.video[data-lido] .capa img{object-position:center top}
 .lidos small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:4px;font-size:17px;line-height:22px;font-style:italic;color:var(--suave)}
 
 @media print{

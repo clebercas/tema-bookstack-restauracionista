@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Portal 1.12.0 (separado do tema)
+- Faixa "Artigos mais lidos" na página inicial, entre os artigos e os vídeos: os 4 artigos do Blog mais lidos pelo público, por idioma. Em espanhol, aparece quando houver leituras suficientes.
+- `servidor/contagem/`, novo: conta as leituras uma vez por dia nos registros do Apache, sem robôs e sem guardar endereços IP. `api/artigos_lidos.php`, novo, entrega a lista.
+
 ## Portal 1.11.0 (separado do tema)
 - Faixa "Mais lidos na Biblioteca" na página inicial, abaixo dos últimos vídeos, nos dois idiomas: os 4 livros mais lidos pelo público, com capa, título e resumo.
 - `api/livros_lidos.php`, novo: lê a lista "Livros populares" da Biblioteca (módulo `modulo-livros-populares/`) e guarda cópia por 1 hora em `api/cache/`.

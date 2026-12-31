@@ -1,0 +1,3 @@
+# Artigos mais lidos do Blog, pela leitura do público. Guia: portal/AGENTS.md.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+40 3 * * * root /usr/local/lib/artigos-lidos/contar_artigos.py > /var/lib/artigos-lidos/ultima-execucao.log 2>&1

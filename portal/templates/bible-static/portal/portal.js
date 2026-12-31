@@ -136,6 +136,34 @@
     $('.ano-cristao img').addEventListener('error', e => { e.target.src = CAPA_ANO; }, { once: true });
   });
 
+  /* ---------- Artigos mais lidos ---------- */
+  // Primeira faixa abaixo dos artigos, com o desenho da dos vídeos. Só na página inicial; sem lista, não aparece.
+  let maisLidos;
+  async function mostrarArtigosLidos() {
+    if (maisLidos) return;
+    maisLidos = document.createElement('section'); maisLidos.className = 'videos lidos'; maisLidos.hidden = true; maisLidos.setAttribute('aria-labelledby', 't-artigos-lidos');
+    $('.rodape').before(maisLidos);
+    const { posts = [] } = await buscarJson('artigos_lidos.php?idioma=' + IDIOMA).catch(() => ({}));
+    if (!posts.length) { maisLidos.remove(); maisLidos = null; return; }
+    maisLidos.innerHTML = `<div class="topo-videos"><h2 id="t-artigos-lidos">${dizer('Artigos mais lidos', 'Artículos más leídos')}</h2><a href="${RAIZ}#get_all" data-interno>Ver todos</a></div>
+      <ul>${posts.map(p => { const sub = limpo(p.subtitle), titulo = limpo(p.title); return `<li><a class="video" href="${linkArtigo(+p.id)}" data-interno data-lido="${+p.id}">${capa(p)}
+      <span class="legenda-video"><strong>${esc(titulo)}</strong>${sub && plano(sub) !== plano(titulo) ? `<small>${esc(sub)}</small>` : ''}<time>${esc(p.data_br)}</time></span></a></li>`; }).join('')}</ul>`;
+    maisLidos.hidden = false;
+  }
+  // O clique na faixa não conta como leitura (&de=lidos); senão os mesmos artigos não sairiam mais dela. Vale também para nova aba.
+  ['click', 'auxclick'].forEach(t => document.addEventListener(t, e => {
+    const a = e.target.closest('a[data-lido]');
+    if (a && e.button < 2) try { localStorage.setItem('blog_de_lidos', a.dataset.lido + ' ' + Date.now()); } catch (x) { /* navegação privada */ }
+  }, true));
+  function daFaixa(id) {
+    try {
+      const [n, em] = (localStorage.getItem('blog_de_lidos') || '').split(' ');
+      if (+n !== id) return '';
+      localStorage.removeItem('blog_de_lidos');
+      return Date.now() - em < 6e4 ? '&de=lidos' : '';
+    } catch (x) { return ''; }
+  }
+
   /* ---------- Últimos vídeos do canal ---------- */
   // Faixa entre as colunas e o rodapé, só na página inicial (o CSS a esconde nas outras).
   // Cada vídeo abre no YouTube, em nova aba. Sem vídeos, a faixa não aparece.
@@ -178,7 +206,7 @@
     const [primeiro, ...resto] = d.posts || [];
     if (!primeiro) return { titulo: tituloInicial, html: aviso(dizer('Nenhum artigo', 'Ningún artículo'), dizer('Ainda não há artigos publicados.', 'Todavía no hay artículos publicados.')) };
     return { titulo: tituloInicial, frontis: true, html: `<section class="folha"><div class="topo-lista"><h1 class="aba">${dizer('Últimos artigos', 'Últimos artículos')}</h1><a class="aba" href="${RAIZ}#get_all" data-interno>Todos</a><em>${artigos(d.total)}</em></div>
-      ${cartao(primeiro, true)}${VINHETA}${grade(resto)}</section>`, depois: () => { carregarMais($('.cartoes', principal), q, POR_PAGINA + 1, d.total); mostrarVideos(); mostrarLivros(); } };
+      ${cartao(primeiro, true)}${VINHETA}${grade(resto)}</section>`, depois: () => { carregarMais($('.cartoes', principal), q, POR_PAGINA + 1, d.total); mostrarArtigosLidos(); mostrarVideos(); mostrarLivros(); } };
   }
   async function pagLista(vez, nome, filtro, outro) {
     const q = consultaDe(filtro), [d] = await vez(Promise.all([buscarJson('blog_posts.php?' + q(0)), typeof nome === 'function' ? metaPronta : null]));
@@ -199,7 +227,7 @@
       <button data-copiar="${esc(u)}">${nomes.copiar}</button><button data-imprimir>${nomes.imprimir}</button>`;
   }
   async function pagArtigo(vez, id) {
-    const p = await vez(buscarJson('blog_post.php?id=' + id));
+    const p = await vez(buscarJson('blog_post.php?id=' + id + daFaixa(id)));
     // O servidor responde com a nao-encontrada.html; se já serviu o Portal neste endereço, fica o aviso, para não repetir sem fim.
     if ((p.error || !p.id) && aberta !== linkArtigo(id)) { location.replace(linkArtigo(id)); await new Promise(() => {}); }
     if (p.error || !p.id) { const n = dizer('Artigo não encontrado', 'Artículo no encontrado'); return { titulo: n, html: trilha(n) + aviso(n, dizer('Ele pode ter sido retirado ou o endereço está incompleto.', 'Puede haber sido retirado o la dirección está incompleta.')) }; }
