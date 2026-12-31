@@ -34,9 +34,10 @@ try {
     $post['data_br']   = $post['post_date'] ? date('d/m/Y', strtotime($post['post_date'])) : null;
 
     // O mesmo artigo no outro idioma, se o público puder vê-lo
-    $trad = $db_blog->prepare('SELECT id, title, idioma FROM post_visivel WHERE id = :t AND category_id != 13');
+    $trad = $db_blog->prepare('SELECT id, title, subtitle, image, idioma FROM post_visivel WHERE id = :t AND category_id != 13');
     $trad->execute([':t' => (int)$post['traducao_id']]);
     $post['traducao'] = $trad->fetch(PDO::FETCH_ASSOC) ?: null;
+    if ($post['traducao']) { $post['traducao']['image_url'] = $post['traducao']['image'] ? 'https://blog.acaorestauracionista.com.br/admin-portal-restaura/' . $post['traducao']['image'] : null; unset($post['traducao']['image']); }
     unset($post['traducao_id']);
 
     // Post anterior e próximo, no mesmo idioma

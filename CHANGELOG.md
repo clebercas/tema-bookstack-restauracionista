@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Portal 1.8.0 (separado do tema)
+- Artigos com as duas versões terminam com um cartão para a outra: capa, "Também em espanhol" (ou "También en portugués"), título e descrição no idioma dela. A linha abaixo do título continua.
+- `api/blog_post.php`: `traducao` traz também `subtitle` e `image_url`.
+
 ## Editor do Blog 1.2.1 (separado do tema)
 - Filtros da lista em duas caixas de escolha, "Idioma" e "Mostrar", com "Todos" por padrão; todos combinam entre si. A de idiomas segue `EditorBlog::IDIOMAS`.
 - Total de artigos e "Limpar filtros" acima da lista.

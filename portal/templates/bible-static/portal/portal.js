@@ -115,7 +115,7 @@
   const consultaDe = filtro => (desde, limite = POR_PAGINA) => new URLSearchParams({ idioma: IDIOMA, limit: limite, offset: desde, ...filtro });
   // No fim de um tema ou da busca: o que há no outro idioma.
   const TAMBEM = dizer('Também em espanhol', 'También en portugués');
-  const tambem = (href, nome, resto, img) => `${VINHETA}<a class="tambem" href="${esc(href)}" hreflang="${OUTRO}">${img ? `<img src="${esc(img)}" alt="" width="440" height="250" loading="lazy">` : ''}<span><small>${TAMBEM}</small><span lang="${OUTRO}">${esc(nome)}</span>${esc(resto)}</span></a>`;
+  const tambem = (href, nome, resto, img, lingua) => `${VINHETA}<a class="tambem" href="${esc(href)}" hreflang="${OUTRO}">${img ? `<img src="${esc(img)}" alt="" width="440" height="250" loading="lazy">` : ''}<span><small>${TAMBEM}</small><span lang="${OUTRO}">${esc(nome)}</span>${lingua ? `<i lang="${lingua}">${esc(resto)}</i>` : esc(resto)}</span></a>`;
 
   /* ---------- Páginas ---------- */
   const parar = Symbol('outra página foi pedida');
@@ -158,6 +158,7 @@
       <article class="folha leitura"><header><p class="tema">${esc(p.temas || p.categoria_nome)}</p><h1 class="titulo">${esc(titulo)}</h1>${VINHETA}
       ${sub && plano(sub) !== plano(titulo) ? `<p class="sumario">${esc(sub)}</p>` : ''}<p class="data"><time>${esc(p.data_br)}</time></p>${tr ? `<p class="traducao">${dizer('Tradução em espanhol', 'Traducción al portugués')}: <a href="${linkArtigo(+tr.id)}" lang="${OUTRO}" hreflang="${OUTRO}">${esc(limpo(tr.title))}</a></p>` : ''}<div class="acoes acoes-cel">${acoes(p)}</div></header>
       ${img ? `<img class="ilustracao" src="${esc(img)}" alt="">` : ''}<div class="texto">${p.content || ''}</div>
+      ${tr ? tambem(linkArtigo(+tr.id), limpo(tr.title), limpo(tr.subtitle), urlSegura(tr.image_url), OUTRO) : ''}
       ${p.prev || p.next ? VINHETA + `<nav class="vizinhos" aria-label="${dizer('Outros artigos', 'Otros artículos')}">${viz(p.prev, dizer('Artigo anterior', 'Artículo anterior'), 'antes')}${viz(p.next, dizer('Artigo seguinte', 'Artículo siguiente'), 'depois')}</nav>` : ''}</article>`,
       depois: () => arrumarTexto($('.texto', principal), titulo) };
   }
