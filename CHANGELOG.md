@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Livros Populares 1.1.0 (separado do tema)
+- "Estantes populares", na página Estantes, também segue o público: contam as visitas à página de cada estante, com os mesmos critérios.
+
 ## Livros Populares 1.0.0 (separado do tema)
 - `modulo-livros-populares/`: a lista "Livros populares" passa a seguir a leitura do público, contada uma vez por dia nos registros do Apache, sem robôs. A contagem do BookStack só inclui quem tem login.
 
