@@ -1,0 +1,5 @@
+{
+  "name": "Busca Leve",
+  "description": "Sugestões de busca só com palavras de 3 letras ou mais, cancelando o pedido anterior, para não sobrecarregar o banco.",
+  "version": "1.0.0"
+}

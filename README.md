@@ -13,6 +13,7 @@ feita como módulo de tema do [BookStack](https://www.bookstackapp.com/).
 - `modulo-previa-social/`: módulo opcional, com a prévia de links (ver abaixo).
 - `modulo-editor-do-blog/`: escreve os artigos do Blog nos editores da Biblioteca e os publica no Portal; guia em [modulo-editor-do-blog/README.md](modulo-editor-do-blog/README.md).
 - `modulo-livros-populares/`: módulo opcional, com os livros, estantes, páginas e capítulos populares pela leitura do público; guia em [modulo-livros-populares/README.md](modulo-livros-populares/README.md).
+- `modulo-busca-leve/`: módulo opcional, com sugestões de busca só a partir de 3 letras, para poupar o banco; guia em [modulo-busca-leve/README.md](modulo-busca-leve/README.md).
 - `portal/`: página inicial (blog) de acaorestauracionista.com.br, com a mesma aparência. Não faz parte do tema; guia em [portal/AGENTS.md](portal/AGENTS.md).
 - `teste-bookstack/`: cópia de teste com Docker.
 - Os pacotes prontos (ZIP) ficam em **Releases**. Mudanças de cada versão: `CHANGELOG.md`.

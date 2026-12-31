@@ -16,7 +16,7 @@ jobs:
       - name: Conferir se o CSS final está em dia com a fonte
         run: git diff --exit-code -- modulo-restauracionista
       - name: Conferir a sintaxe do PHP
-        run: find modulo-restauracionista modulo-previa-social modulo-editor-do-blog modulo-livros-populares portal -name '*.php' ! -name '*.blade.php' -print0 | xargs -0 -n1 php -l
+        run: find modulo-restauracionista modulo-previa-social modulo-editor-do-blog modulo-livros-populares modulo-busca-leve portal -name '*.php' ! -name '*.blade.php' -print0 | xargs -0 -n1 php -l
       - name: Conferir a sintaxe do instalador
         run: sh -n instalar.sh && shellcheck -S error instalar.sh
       - name: Publicar a versão

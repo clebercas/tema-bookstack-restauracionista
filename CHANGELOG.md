@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Busca Leve 1.0.0 (separado do tema)
+- `modulo-busca-leve/`: as sugestões do campo de busca só consideram palavras de 3 letras ou mais, e cada nova digitação cancela o pedido anterior. Letras soltas prendiam o MySQL por dezenas de segundos. A busca completa não muda.
+
 ## Portal 1.12.0 (separado do tema)
 - Faixa "Artigos mais lidos" na página inicial, entre os artigos e os vídeos: os 4 artigos do Blog mais lidos pelo público, por idioma. Em espanhol, aparece quando houver leituras suficientes.
 - `servidor/contagem/`, novo: conta as leituras uma vez por dia nos registros do Apache, sem robôs e sem guardar endereços IP. `api/artigos_lidos.php`, novo, entrega a lista.
