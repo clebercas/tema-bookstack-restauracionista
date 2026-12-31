@@ -154,6 +154,23 @@
     faixa.hidden = false;
   }
 
+  /* ---------- Livros mais lidos na Biblioteca ---------- */
+  // Abaixo dos vídeos, com o mesmo desenho. A lista é a dos "Livros populares" da Biblioteca.
+  // "noreferrer": senão os cliques daqui contariam como leitura, e os mesmos livros não sairiam mais da lista.
+  const CAPA_LIVRO = '/templates/bible-static/portal/img/biblioteca.jpg'; // para livro sem capa
+  let estante;
+  async function mostrarLivros() {
+    if (estante) return;
+    estante = document.createElement('section'); estante.className = 'videos lidos'; estante.hidden = true; estante.setAttribute('aria-labelledby', 't-lidos');
+    $('.rodape').before(estante);
+    const { livros = [] } = await buscarJson('livros_lidos.php').catch(() => ({}));
+    if (!livros.length) { estante.remove(); estante = null; return; }
+    estante.innerHTML = `<div class="topo-videos"><h2 id="t-lidos">${dizer('Mais lidos na Biblioteca', 'Más leídos en la Biblioteca')}</h2><a href="${BIBLIOTECA}">${dizer('Ver a Biblioteca', 'Ver la Biblioteca')}</a></div>
+      <ul>${livros.map(l => `<li><a class="video" href="${esc(urlSegura(l.url))}" rel="noreferrer" lang="pt-BR"><span class="capa"><img src="${esc(urlSegura(l.capa) || CAPA_LIVRO)}" alt="" width="440" height="250" loading="lazy"></span>
+      <span class="legenda-video"><strong>${esc(limpo(l.titulo))}</strong>${l.resumo ? `<small>${esc(limpo(l.resumo))}</small>` : ''}</span></a></li>`).join('')}</ul>`;
+    estante.hidden = false;
+  }
+
   /* ---------- Páginas ---------- */
   const parar = Symbol('outra página foi pedida');
   async function pagInicio(vez) {
@@ -161,7 +178,7 @@
     const [primeiro, ...resto] = d.posts || [];
     if (!primeiro) return { titulo: tituloInicial, html: aviso(dizer('Nenhum artigo', 'Ningún artículo'), dizer('Ainda não há artigos publicados.', 'Todavía no hay artículos publicados.')) };
     return { titulo: tituloInicial, frontis: true, html: `<section class="folha"><div class="topo-lista"><h1 class="aba">${dizer('Últimos artigos', 'Últimos artículos')}</h1><a class="aba" href="${RAIZ}#get_all" data-interno>Todos</a><em>${artigos(d.total)}</em></div>
-      ${cartao(primeiro, true)}${VINHETA}${grade(resto)}</section>`, depois: () => { carregarMais($('.cartoes', principal), q, POR_PAGINA + 1, d.total); mostrarVideos(); } };
+      ${cartao(primeiro, true)}${VINHETA}${grade(resto)}</section>`, depois: () => { carregarMais($('.cartoes', principal), q, POR_PAGINA + 1, d.total); mostrarVideos(); mostrarLivros(); } };
   }
   async function pagLista(vez, nome, filtro, outro) {
     const q = consultaDe(filtro), [d] = await vez(Promise.all([buscarJson('blog_posts.php?' + q(0)), typeof nome === 'function' ? metaPronta : null]));

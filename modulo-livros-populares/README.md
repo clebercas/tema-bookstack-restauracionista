@@ -23,6 +23,7 @@ Uma vez por dia, um script lê os registros do Apache e grava as listas; o módu
 - **Privacidade:** a lista gravada tem só números internos dos itens e totais, nunca endereços IP.
 - **Sem lista válida**, o módulo volta à contagem original do BookStack.
 - A janela de escolher links, no editor, usa a mesma consulta da página 404, mas fica com a contagem original: serve a quem edita.
+- O Portal lê a lista de `/books` para a faixa "Mais lidos na Biblioteca" (`portal/servidor/api/livros_lidos.php`).
 
 ## Instalar
 Pedir autorização antes: é um site no ar. Como root, nesta pasta:

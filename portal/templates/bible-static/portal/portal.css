@@ -362,6 +362,10 @@ h1.aba{color:var(--tinta);border-bottom:3px solid var(--rubrica);padding-bottom:
   .videos li:first-child strong{-webkit-line-clamp:5}
 }
 
+/* ---------- Livros mais lidos na Biblioteca: mesmo desenho, abaixo dos vídeos ---------- */
+.videos:has(+.lidos:not([hidden])){padding-bottom:38px}
+.lidos small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:4px;font-size:17px;line-height:22px;font-style:italic;color:var(--suave)}
+
 @media print{
   :root{--tinta:#000;--pagina:#fff;--fundo:#fff;--rubrica:#8C1C22;--suave:#444;--linha:#bbb}
   html,body{background:#fff}

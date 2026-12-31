@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Portal 1.11.0 (separado do tema)
+- Faixa "Mais lidos na Biblioteca" na página inicial, abaixo dos últimos vídeos, nos dois idiomas: os 4 livros mais lidos pelo público, com capa, título e resumo.
+- `api/livros_lidos.php`, novo: lê a lista "Livros populares" da Biblioteca (módulo `modulo-livros-populares/`) e guarda cópia por 1 hora em `api/cache/`.
+
 ## Livros Populares 1.2.0 (separado do tema)
 - Página de erro 404: as listas de páginas, livros e capítulos populares também seguem o público. A janela de escolher links, no editor, continua com a contagem de quem tem login.
 
