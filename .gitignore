@@ -11,3 +11,5 @@ ativos/
 # Senha do banco do Blog e estado guardado pela mudança do banco
 db_connect_blog.php
 portal/banco/guardado-*/
+# Cópia da lista de vídeos do canal
+portal/servidor/api/cache/

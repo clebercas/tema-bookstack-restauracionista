@@ -98,6 +98,7 @@ Os artigos são escritos na Biblioteca: ver [modulo-editor-do-blog](../modulo-ed
 |---|---|
 | `/api/blog_meta.php?idioma=pt` ou `es` | temas (já no idioma), anos e categorias, com totais, e os totais do outro idioma |
 | `/api/blog_posts.php?limit=&offset=` com `idioma`, `tema`, `ano`, `categoria` ou `busca` | artigos e `total`; no máximo 50 por vez |
+| `/api/blog_videos.php` | os 4 vídeos mais recentes do canal, sem os Shorts, para a faixa da página inicial. Cópia de 1 hora em `api/cache/`, que só existe no servidor e pertence ao `www-data`; para atualizar já, apague `api/cache/videos.json` |
 | `/api/blog_post.php?id=N` | o artigo, com `idioma`, `traducao`, `prev` e `next` (do mesmo idioma); 404 se não existir |
 
 Sem `idioma`, `blog_meta.php` e `blog_posts.php` respondem com todos os artigos, como antes.

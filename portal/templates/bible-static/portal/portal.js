@@ -117,6 +117,24 @@
   const TAMBEM = dizer('Também em espanhol', 'También en portugués');
   const tambem = (href, nome, resto, img, lingua) => `${VINHETA}<a class="tambem" href="${esc(href)}" hreflang="${OUTRO}">${img ? `<img src="${esc(img)}" alt="" width="440" height="250" loading="lazy">` : ''}<span><small>${TAMBEM}</small><span lang="${OUTRO}">${esc(nome)}</span>${lingua ? `<i lang="${lingua}">${esc(resto)}</i>` : esc(resto)}</span></a>`;
 
+  /* ---------- Últimos vídeos do canal ---------- */
+  // Faixa entre as colunas e o rodapé, só na página inicial (o CSS a esconde nas outras).
+  // Cada vídeo abre no YouTube, em nova aba. Sem vídeos, a faixa não aparece.
+  const CANAL = 'https://www.youtube.com/@AcaoRestauracionista';
+  const TOCAR = '<svg class="tocar" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M26 20.5v23L45 32z"/></svg>';
+  let faixa;
+  async function mostrarVideos() {
+    if (faixa) return;
+    faixa = document.createElement('section'); faixa.className = 'videos'; faixa.hidden = true; faixa.setAttribute('aria-labelledby', 't-videos');
+    $('.rodape').before(faixa);
+    const { videos = [] } = await buscarJson('blog_videos.php').catch(() => ({}));
+    if (!videos.length) { faixa.remove(); faixa = null; return; }
+    faixa.innerHTML = `<div class="topo-videos"><h2 id="t-videos">${dizer('Últimos vídeos', 'Últimos videos')}</h2><a href="${CANAL}" target="_blank" rel="noopener">${dizer('Ver o canal', 'Ver el canal')}</a></div>
+      <ul>${videos.map(v => `<li><a class="video" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener"><span class="capa"><img src="${esc(urlSegura(v.capa))}" alt="" width="640" height="360" loading="lazy">${TOCAR}</span>
+      <span class="legenda-video"><strong lang="pt-BR">${esc(limpo(v.titulo))}</strong><time>${esc(v.data_br)}</time></span></a></li>`).join('')}</ul>`;
+    faixa.hidden = false;
+  }
+
   /* ---------- Páginas ---------- */
   const parar = Symbol('outra página foi pedida');
   async function pagInicio(vez) {
@@ -124,7 +142,7 @@
     const [primeiro, ...resto] = d.posts || [];
     if (!primeiro) return { titulo: tituloInicial, html: aviso(dizer('Nenhum artigo', 'Ningún artículo'), dizer('Ainda não há artigos publicados.', 'Todavía no hay artículos publicados.')) };
     return { titulo: tituloInicial, frontis: true, html: `<section class="folha"><div class="topo-lista"><h1 class="aba">${dizer('Últimos artigos', 'Últimos artículos')}</h1><a class="aba" href="${RAIZ}#get_all" data-interno>Todos</a><em>${artigos(d.total)}</em></div>
-      ${cartao(primeiro, true)}${VINHETA}${grade(resto)}</section>`, depois: () => carregarMais($('.cartoes', principal), q, POR_PAGINA + 1, d.total) };
+      ${cartao(primeiro, true)}${VINHETA}${grade(resto)}</section>`, depois: () => { carregarMais($('.cartoes', principal), q, POR_PAGINA + 1, d.total); mostrarVideos(); } };
   }
   async function pagLista(vez, nome, filtro, outro) {
     const q = consultaDe(filtro), [d] = await vez(Promise.all([buscarJson('blog_posts.php?' + q(0)), typeof nome === 'function' ? metaPronta : null]));

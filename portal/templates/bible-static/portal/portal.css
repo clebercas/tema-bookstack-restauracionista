@@ -325,10 +325,40 @@ h1.aba{color:var(--tinta);border-bottom:3px solid var(--rubrica);padding-bottom:
 }
 @media (max-width:640px){.tambem{grid-template-columns:104px minmax(0,1fr);gap:14px}.tambem span span{font-size:18px}.tambem i{font-size:16px}}
 
+/* ---------- Últimos vídeos ---------- */
+/* Encosta no rodapé, e o medalhão dele avança sobre a faixa. */
+.videos{display:none;padding:34px 48px 84px;background:var(--pagina);border-top:1px solid var(--ouro);box-shadow:inset 0 4px 0 var(--pagina),inset 0 5px 0 var(--ouro)}
+.na-inicial:not(.com-menu) .videos{display:block}
+.na-inicial:not(.com-menu) .videos:not([hidden])+.rodape{margin-top:0}
+.topo-videos,.videos ul{max-width:1404px;margin:0 auto}
+.topo-videos{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:20px}
+.topo-videos h2{margin:0;font-size:36px;line-height:1.25}
+.topo-videos a{flex:none;padding:8px 0;font-size:19px}
+.videos ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;list-style:none;padding:0}
+.video{display:block;color:var(--tinta);text-decoration:none}
+.video .capa{aspect-ratio:16/9;border:1px solid var(--ouro)}
+.video .capa img{object-position:center}
+.legenda-video{display:block;padding-top:10px}
+.video strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;color:var(--rubrica);font-size:20px;font-weight:400;line-height:25px;overflow-wrap:break-word}
+.video time{display:block;margin-top:4px;font-size:16px;line-height:21px;font-style:italic;color:var(--suave)}
+.tocar{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 6px rgba(0,0,0,.55));transition:transform .25s ease}
+.tocar circle{fill:rgba(15,39,68,.88);stroke:var(--ouro-claro);stroke-width:2.5}.tocar path{fill:#F0D79A}
+@media (hover:hover){.video:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.video:hover .capa img{transform:scale(1.06)}.video:hover .tocar{transform:translate(-50%,-50%) scale(1.12)}}
+@media (max-width:1199px){.videos{padding-inline:28px}.videos ul{gap:22px}}
+@media (max-width:900px){.videos{padding-inline:24px}.videos ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+  .videos{padding:26px 0 74px;background:var(--fundo);box-shadow:inset 0 4px 0 var(--fundo),inset 0 5px 0 var(--ouro)}
+  .topo-videos{margin-bottom:14px;padding:0 22px}.topo-videos h2{font-size:29px}.topo-videos a{font-size:18px}
+  .videos ul{display:flex;gap:16px;padding:0 22px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 22px;scrollbar-width:none}
+  .videos ul::-webkit-scrollbar{display:none}
+  .videos li{flex:0 0 min(78%,320px);scroll-snap-align:start}
+  .videos li:only-child{flex-basis:100%}
+}
+
 @media print{
   :root{--tinta:#000;--pagina:#fff;--fundo:#fff;--rubrica:#8C1C22;--suave:#444;--linha:#bbb}
   html,body{background:#fff}
-  .cabecalho,.rodape,.lateral,.trilha,.faixa-idiomas,.convite-idioma,.tambem,.acoes,.vizinhos,.frontispicio,#topo,#menu,.botao{display:none!important}
+  .cabecalho,.rodape,.lateral,.trilha,.faixa-idiomas,.convite-idioma,.tambem,.acoes,.vizinhos,.videos,.frontispicio,#topo,#menu,.botao{display:none!important}
   .colunas{display:block;width:auto;padding:0}.folha{border:0;padding:0}.folha::before{content:none}
   .texto{font-size:12pt;line-height:1.5}.ilustracao{max-height:300px}
 }
