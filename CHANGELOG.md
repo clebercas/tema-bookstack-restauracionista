@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Portal 1.9.1 (separado do tema)
+- "Últimos vídeos" no celular: os quatro à vista, um grande e três em lista, no lugar da faixa de deslizar, que escondia os demais.
+
 ## Portal 1.9.0 (separado do tema)
 - Faixa "Últimos vídeos" na página inicial, antes do rodapé, nos dois idiomas: os 4 vídeos mais recentes do canal, sem os Shorts; o clique abre o YouTube em nova aba.
 - `api/blog_videos.php`, novo: lê a lista pública do canal (RSS, sem chave) e guarda cópia por 1 hora em `api/cache/`, que precisa ser gravável pelo servidor web. Se o YouTube falhar, vale a última cópia.
